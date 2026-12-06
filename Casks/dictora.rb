@@ -1,6 +1,6 @@
 cask "dictora" do
-  version "0.3.0"
-  sha256 "ecad668a6fb7dbe9f94c89a7102f970cebc087179ace663e419dbce7fb12d2da"
+  version "0.4.0"
+  sha256 "259723cce24602b8c591902df29d1ed30a33579ed002a3ed6bf816aa5b26af5c"
 
   url "https://github.com/saideepreddy7781/dictora/releases/download/v#{version}/Dictora-#{version}-macOS.dmg"
   name "Dictora"
