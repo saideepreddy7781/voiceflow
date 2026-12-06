@@ -218,7 +218,7 @@ try {
         & $windowsPowerShell -NoProfile -ExecutionPolicy Bypass -Command $text *> $log
         $code = $LASTEXITCODE
         Show-Log $log
-        Test-Check 'published $published installs through Invoke-Expression' {
+        Test-Check "published $published installs through Invoke-Expression" {
             Assert-True ($code -eq 0) "exit code $code"
             Assert-True ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq $published) 'wrong version registered'
             Assert-True (-not (Test-Mark $installedExe)) 'Zone.Identifier present'
