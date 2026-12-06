@@ -14,8 +14,8 @@ import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SWIFT = ROOT / "VoiceFlow" / "Sources" / "VoiceFlowCore"
-CSHARP = ROOT / "windows" / "VoiceFlow.Core"
+SWIFT = ROOT / "Dictora" / "Sources" / "DictoraCore"
+CSHARP = ROOT / "windows" / "Dictora.Core"
 
 PAIRS = [
     ("cleanup", SWIFT / "AI" / "CleanupPrompt.swift", CSHARP / "AI" / "CleanupPrompt.cs"),

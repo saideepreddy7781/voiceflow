@@ -9,16 +9,16 @@
 set -euo pipefail
 
 ROOT="${0:A:h:h}"
-APP="$ROOT/build/VoiceFlow.app"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$ROOT/VoiceFlow/Support/Info.plist")"
-DMG="$ROOT/build/VoiceFlow-$VERSION-macOS.dmg"
+APP="$ROOT/build/Dictora.app"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$ROOT/Dictora/Support/Info.plist")"
+DMG="$ROOT/build/Dictora-$VERSION-macOS.dmg"
 
 UNIVERSAL=1 "$ROOT/scripts/build-app.sh" release
 
 # Verify what we are about to ship.
 codesign --verify --deep --strict --verbose=2 "$APP"
 codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "audio-input" || { echo "Missing audio-input entitlement"; exit 1; }
-[[ "$(lipo -archs "$APP/Contents/MacOS/VoiceFlow")" == *arm64* && "$(lipo -archs "$APP/Contents/MacOS/VoiceFlow")" == *x86_64* ]] \
+[[ "$(lipo -archs "$APP/Contents/MacOS/Dictora")" == *arm64* && "$(lipo -archs "$APP/Contents/MacOS/Dictora")" == *x86_64* ]] \
   || { echo "Not a universal binary"; exit 1; }
 
 # The designated requirement is what macOS privacy permissions are tied to.
@@ -29,7 +29,7 @@ rm -f "$DMG"
 STAGE="$(mktemp -d)"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "VoiceFlow $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
+hdiutil create -volname "Dictora $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
 rm -rf "$STAGE"
 
 (cd "${DMG:h}" && shasum -a 256 "${DMG:t}" | tee "${DMG:t}.sha256")

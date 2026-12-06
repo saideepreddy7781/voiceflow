@@ -6,9 +6,9 @@ you built it, and reply to comments yourself.
 
 ## r/opensource
 
-**Title:** I made VoiceFlow, an MIT-licensed voice typing app for macOS and Windows
+**Title:** I made Dictora, an MIT-licensed voice typing app for macOS and Windows
 
-I've been building VoiceFlow, a voice typing app for macOS and Windows under the MIT license. Hold a key,
+I've been building Dictora, a voice typing app for macOS and Windows under the MIT license. Hold a key,
 speak, let go, and cleaned-up text appears in whatever app you're in.
 
 Both apps are native, Swift on the Mac and C# on Windows, and CI checks that they use the same prompts. It has
@@ -18,13 +18,13 @@ else. The privacy page in the repo lists exactly what is sent.
 Contributions I'd especially like: language quality reports (there's an issue form for it), testing on real
 Windows PCs, and tests. CONTRIBUTING.md covers building both apps.
 
-https://github.com/saideepreddy7781/voiceflow
+https://github.com/saideepreddy7781/dictora
 
 ## r/macapps
 
-**Title:** VoiceFlow: free, open-source voice typing for Mac, using your own Groq key (I'm the developer)
+**Title:** Dictora: free, open-source voice typing for Mac, using your own Groq key (I'm the developer)
 
-I built VoiceFlow. Hold Fn, speak, let go, and cleaned-up text appears in any app. It removes filler words,
+I built Dictora. Hold Fn, speak, let go, and cleaned-up text appears in any app. It removes filler words,
 applies corrections you say out loud, and has a Command Mode for rewriting selected text. It needs macOS 14 or
 later and runs on Apple silicon and Intel.
 
@@ -34,10 +34,10 @@ Things to know before you install:
   you want on-device, look at VoiceInk or Handy.
 - It isn't notarized, because I don't have a paid Apple developer account. You'll click Open Anyway in System
   Settings once per version.
-- It installs from the DMG or with `brew tap saideepreddy7781/voiceflow https://github.com/saideepreddy7781/voiceflow`
-  and `brew install --cask saideepreddy7781/voiceflow/voiceflow`.
+- It installs from the DMG or with `brew tap saideepreddy7781/dictora https://github.com/saideepreddy7781/dictora`
+  and `brew install --cask saideepreddy7781/dictora/dictora`.
 
-Bug reports are welcome. https://github.com/saideepreddy7781/voiceflow
+Bug reports are welcome. https://github.com/saideepreddy7781/dictora
 
 ## r/SideProject
 
@@ -45,10 +45,10 @@ Bug reports are welcome. https://github.com/saideepreddy7781/voiceflow
 
 [Two sentences in your own words about why you started it and how long it took.]
 
-VoiceFlow lets you hold a key and speak, and cleaned-up text appears in any app. It's open source and free
+Dictora lets you hold a key and speak, and cleaned-up text appears in any app. It's open source and free
 because people bring their own Groq key, so there are no accounts or servers for me to run. It also handles
 Telugu, Hindi and mixed speech, which Whisper's auto-detect often gets wrong.
 
 The hardest parts were [one real thing you struggled with].
 
-Here's the repo if you want to try it or read the code: https://github.com/saideepreddy7781/voiceflow
+Here's the repo if you want to try it or read the code: https://github.com/saideepreddy7781/dictora

@@ -18,8 +18,8 @@ body:
     attributes:
       label: Debug report
       description: >-
-        In VoiceFlow, open Settings, click "Copy debug report" and paste it here. It doesn't include anything
-        you dictated or typed. If your version doesn't have that button, write your VoiceFlow version and your
+        In Dictora, open Settings, click "Copy debug report" and paste it here. It doesn't include anything
+        you dictated or typed. If your version doesn't have that button, write your Dictora version and your
         OS version.
       render: text
     validations:

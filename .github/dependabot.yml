@@ -15,6 +15,6 @@ updates:
       interval: weekly
 
   - package-ecosystem: swift
-    directory: /VoiceFlow
+    directory: /Dictora
     schedule:
       interval: weekly

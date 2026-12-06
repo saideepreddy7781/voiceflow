@@ -16,4 +16,4 @@ change, so read them again on the day you post, and drop any statement you can't
 | Groq | Inference requests aren't retained by default. Groq may log inputs and outputs for up to 30 days when troubleshooting failures or investigating suspected abuse. Zero Data Retention turns that off. Usage metadata is always kept and has no inputs or outputs. | [Your Data in GroqCloud](https://console.groq.com/docs/your-data) |
 
 Notes on tone: name a competitor only when the comparison helps the reader decide. If someone wants their
-audio to stay on their own machine, tell them to use Handy or VoiceInk, because VoiceFlow sends audio to Groq.
+audio to stay on their own machine, tell them to use Handy or VoiceInk, because Dictora sends audio to Groq.

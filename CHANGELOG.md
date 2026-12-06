@@ -6,6 +6,26 @@ All notable changes to VoiceFlow are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **VoiceFlow is now Dictora.** The name clashed with an existing company. The app, installers, bundle id
+  (`com.saideep.dictora`), release files and Homebrew cask all use the new name.
+- On first launch Dictora carries over everything from a VoiceFlow install: the saved Groq and Gemini keys,
+  settings, history, dictionary, snippets and meeting notes. Nothing is deleted from the old locations. On a Mac,
+  macOS may ask once to let Dictora read the old keychain item; choose Always Allow. macOS also asks again for
+  Accessibility and Microphone access, because the app identity changed.
+
+### Fixed
+
+- Network trouble no longer ends a dictation. A dropped connection or a brief server error (HTTP 500, 502, 503 or
+  504) is retried up to twice with a short backoff. Rate limits, a rejected key and timeouts are not retried, so a
+  real problem still shows at once, and an offline Mac or PC gets a plain "You're offline" message.
+
+### Performance
+
+- The connection to Groq is opened at launch and again when you start speaking, so the first dictation no longer
+  pays for a cold secure handshake. Reused connections, keep-alive pings and a tuned session on every platform.
+
 ## [0.3.0] - 2026-11-16
 
 ### Security

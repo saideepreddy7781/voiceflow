@@ -1,6 +1,6 @@
-# Contributing to VoiceFlow
+# Contributing to Dictora
 
-Thanks for helping. VoiceFlow is a small project with two native apps, one for macOS and one for Windows.
+Thanks for helping. Dictora is a small project with two native apps, one for macOS and one for Windows.
 Bug fixes, language improvements and tests are the most useful contributions right now. For anything
 larger, open an issue first so we can agree on the shape before you spend time on it.
 
@@ -11,9 +11,9 @@ larger, open an issue first so we can agree on the shape before you spend time o
 You need macOS 14 or later and Xcode 26 (Swift 6.2).
 
 ```bash
-swift test --package-path VoiceFlow     # unit tests, no network needed
-scripts/build-app.sh release            # builds build/VoiceFlow.app
-open build/VoiceFlow.app
+swift test --package-path Dictora     # unit tests, no network needed
+scripts/build-app.sh release            # builds build/Dictora.app
+open build/Dictora.app
 ```
 
 `scripts/install-app.sh` builds, copies the app to `/Applications` and launches it. A local build is ad hoc
@@ -23,14 +23,14 @@ writes outside the repository) and sign with `SIGN_IDENTITY`. See [docs/RELEASIN
 
 ### Windows
 
-You need the .NET 8 SDK. The solution builds on any OS, and `VoiceFlow.Windows` only runs on Windows.
+You need the .NET 8 SDK. The solution builds on any OS, and `Dictora.Windows` only runs on Windows.
 
 ```bash
-dotnet build windows/VoiceFlow.sln -c Release
-dotnet test windows/VoiceFlow.Core.Tests -c Release
+dotnet build windows/Dictora.sln -c Release
+dotnet test windows/Dictora.Core.Tests -c Release
 ```
 
-On a Windows machine you can also run the app's own checks. `VoiceFlow.exe --self-test` is described in
+On a Windows machine you can also run the app's own checks. `Dictora.exe --self-test` is described in
 [windows/README.md](windows/README.md).
 
 ### Live tests and your Groq key
@@ -39,8 +39,8 @@ The normal test suites never touch the network. Tests marked Live call Groq and 
 is set in the environment, using a key you create at [console.groq.com/keys](https://console.groq.com/keys):
 
 ```bash
-GROQ_API_KEY=... swift test --package-path VoiceFlow --filter Live
-GROQ_API_KEY=... dotnet test windows/VoiceFlow.Core.Tests -c Release
+GROQ_API_KEY=... swift test --package-path Dictora --filter Live
+GROQ_API_KEY=... dotnet test windows/Dictora.Core.Tests -c Release
 GROQ_API_KEY=... python3 scripts/eval_cleanup.py     # grades the cleanup prompt against fixtures/
 ```
 
@@ -54,7 +54,7 @@ fails if it finds one.
 
 The cleanup, Command Mode and meeting-notes prompts must be identical on macOS and Windows, because both
 apps should turn the same speech into the same text. If you edit a prompt in
-`VoiceFlow/Sources/VoiceFlowCore/`, make the same edit in `windows/VoiceFlow.Core/`, and then run:
+`Dictora/Sources/DictoraCore/`, make the same edit in `windows/Dictora.Core/`, and then run:
 
 ```bash
 python3 scripts/check_prompt_parity.py
@@ -69,15 +69,15 @@ after, and put the two scores in the pull request.
 
 ## Adding a speech engine
 
-VoiceFlow ships one engine today: Whisper on Groq, with the user's own key. An engine belongs in this project
+Dictora ships one engine today: Whisper on Groq, with the user's own key. An engine belongs in this project
 if it has a free tier that normal daily use fits inside and its terms don't allow training on the audio or
 text it receives. Paid-only engines and on-device models are out of scope for now, so please open an issue
 before writing one.
 
 At a high level, adding an engine means:
 
-1. Implement the `Transcriber` protocol in `VoiceFlow/Sources/VoiceFlowCore/Speech/` and `ITranscriber` in
-   `windows/VoiceFlow.Core/Speech/`, on both platforms, with the same behaviour on each.
+1. Implement the `Transcriber` protocol in `Dictora/Sources/DictoraCore/Speech/` and `ITranscriber` in
+   `windows/Dictora.Core/Speech/`, on both platforms, with the same behaviour on each.
 2. Add unit tests with a fake network layer, following `PipelineTests` on each platform. Add a Live test
    behind an environment variable if the engine has a free key.
 3. Store its key with the existing secret storage (`SecretStore` on macOS, Credential Manager on Windows).

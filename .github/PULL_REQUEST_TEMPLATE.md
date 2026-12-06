@@ -9,7 +9,7 @@
 
 ## Checklist
 
-- [ ] Tests pass on the platforms I changed (`swift test --package-path VoiceFlow`, `dotnet test windows/VoiceFlow.Core.Tests`).
+- [ ] Tests pass on the platforms I changed (`swift test --package-path Dictora`, `dotnet test windows/Dictora.Core.Tests`).
 - [ ] `python3 scripts/check_prompt_parity.py` passes. If I changed a prompt, the eval scores before and after are above.
 - [ ] Settings and saved data still decode (new fields have defaults).
 - [ ] Nothing logs or records what the user said or typed.

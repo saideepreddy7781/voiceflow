@@ -1,13 +1,13 @@
 #!/bin/bash
-# Installs, updates or removes VoiceFlow on macOS.
+# Installs, updates or removes Dictora on macOS.
 #
-#   curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/voiceflow/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install.sh | bash
 #
 # Pass options after `bash -s --`, for example `... | bash -s -- --version 0.2.0`:
-#   --version X.Y.Z   install that release instead of the latest one (or set VOICEFLOW_VERSION)
-#   --dir PATH        put VoiceFlow.app in PATH instead of /Applications (or ~/Applications)
-#   --no-launch       don't open VoiceFlow afterwards (or set VOICEFLOW_NO_LAUNCH=1)
-#   --uninstall       remove VoiceFlow.app
+#   --version X.Y.Z   install that release instead of the latest one (or set DICTORA_VERSION)
+#   --dir PATH        put Dictora.app in PATH instead of /Applications (or ~/Applications)
+#   --no-launch       don't open Dictora afterwards (or set DICTORA_NO_LAUNCH=1)
+#   --uninstall       remove Dictora.app
 #   --purge           with --uninstall, also delete settings, history, meetings and the saved Groq key
 #   --yes             with --purge, don't ask first
 #   --dry-run         with --uninstall, print what would be removed and change nothing
@@ -24,8 +24,8 @@
 
 set -euo pipefail
 
-REPO="saideepreddy7781/voiceflow"
-BUNDLE_ID="com.saideep.voiceflow"
+REPO="saideepreddy7781/dictora"
+BUNDLE_ID="com.saideep.dictora"
 # SHA-1 of the project's self-signed certificate. Every self-signed release (0.2.0 and later) uses it.
 # If the certificate ever changes, this line changes in the same commit as the release that uses it.
 CERT_LEAF="c5ba95cee6f634c2933e3c47cb68e5da8b511ed5"
@@ -37,7 +37,7 @@ WORK=""          # temporary folder, removed on exit
 MOUNT=""         # DMG mount point while attached
 STAGED=""        # new copy being prepared next to the destination
 BACKUP=""        # previous copy, moved aside while the new one goes in
-DEST=""          # .../VoiceFlow.app being installed
+DEST=""          # .../Dictora.app being installed
 
 say() { printf '%s\n' "$*"; }
 note() { printf 'Note: %s\n' "$*"; }
@@ -52,7 +52,7 @@ cleanup() {
   # A failure after the old copy was moved aside puts it back.
   if [ -n "$BACKUP" ] && [ -e "$BACKUP" ]; then
     if [ -n "$DEST" ] && [ ! -e "$DEST" ]; then
-      mv "$BACKUP" "$DEST" && say "Put the previous VoiceFlow back at $DEST."
+      mv "$BACKUP" "$DEST" && say "Put the previous Dictora back at $DEST."
     else
       rm -rf "$BACKUP" 2>/dev/null || note "Couldn't delete the old copy at $BACKUP. Delete it in Finder."
     fi
@@ -63,15 +63,15 @@ cleanup() {
 
 usage() {
   cat <<EOF
-Installs, updates or removes VoiceFlow on macOS.
+Installs, updates or removes Dictora on macOS.
 
   curl -fsSL https://raw.githubusercontent.com/$REPO/main/scripts/install.sh | bash
   curl -fsSL https://raw.githubusercontent.com/$REPO/main/scripts/install.sh | bash -s -- [options]
 
   --version X.Y.Z   install that release instead of the latest one
-  --dir PATH        put VoiceFlow.app in PATH instead of /Applications (or ~/Applications)
-  --no-launch       don't open VoiceFlow afterwards
-  --uninstall       remove VoiceFlow.app
+  --dir PATH        put Dictora.app in PATH instead of /Applications (or ~/Applications)
+  --no-launch       don't open Dictora afterwards
+  --uninstall       remove Dictora.app
   --purge           with --uninstall, also delete settings, history, meetings and the saved Groq key
   --yes             with --purge, don't ask first
   --dry-run         with --uninstall, print what would be removed and change nothing
@@ -120,15 +120,15 @@ latest_version() {
   printf '%s' "${tag#v}"
 }
 
-# Process IDs of VoiceFlow running from the given VoiceFlow.app.
+# Process IDs of Dictora running from the given Dictora.app.
 pids_running_from() {
-  ps -axww -o pid=,comm= | awk -v exe="$1/Contents/MacOS/VoiceFlow" \
+  ps -axww -o pid=,comm= | awk -v exe="$1/Contents/MacOS/Dictora" \
     '{ pid = $1; sub(/^ *[0-9]+ +/, ""); if ($0 == exe) print pid }'
 }
 
-# Paths of every running VoiceFlow app bundle.
+# Paths of every running Dictora app bundle.
 running_copies() {
-  ps -axww -o comm= | sed -n 's#^ *\(/.*\.app\)/Contents/MacOS/VoiceFlow$#\1#p' | sort -u
+  ps -axww -o comm= | sed -n 's#^ *\(/.*\.app\)/Contents/MacOS/Dictora$#\1#p' | sort -u
 }
 
 # Asks the copy at $1 to quit the normal way, so a meeting in progress is saved, then waits for it.
@@ -136,7 +136,7 @@ quit_copy() {
   local app="$1" pids pid osa i
   pids="$(pids_running_from "$app")"
   [ -n "$pids" ] || return 0
-  say "Quitting the running VoiceFlow..."
+  say "Quitting the running Dictora..."
   osascript -e "tell application \"$app\" to quit" >/dev/null 2>&1 &
   osa=$!
   for i in $(seq 1 40); do
@@ -150,7 +150,7 @@ quit_copy() {
   kill "$osa" 2>/dev/null || true
   wait "$osa" 2>/dev/null || true
   if [ -n "$(pids_running_from "$app")" ]; then
-    die "VoiceFlow didn't quit. Quit it from its menu bar icon, then run the installer again."
+    die "Dictora didn't quit. Quit it from its menu bar icon, then run the installer again."
   fi
 }
 
@@ -158,7 +158,7 @@ bundle_value() {
   /usr/libexec/PlistBuddy -c "Print :$2" "$1/Contents/Info.plist" 2>/dev/null || true
 }
 
-is_voiceflow() {
+is_dictora() {
   [ -d "$1" ] && [ "$(bundle_value "$1" CFBundleIdentifier)" = "$BUNDLE_ID" ]
 }
 
@@ -167,7 +167,7 @@ is_voiceflow() {
 check_signature() {
   local app="$1" designated
   codesign --verify --deep --strict -R "=$EXPECTED_REQUIREMENT" "$app" 2>/dev/null \
-    || die "The app's code signature doesn't match the VoiceFlow certificate. Nothing was installed."
+    || die "The app's code signature doesn't match the Dictora certificate. Nothing was installed."
   designated="$(codesign -d -r- "$app" 2>/dev/null | sed -n 's/^designated => //p')"
   [ "$designated" = "$EXPECTED_REQUIREMENT" ] \
     || die "The app's designated requirement is unexpected ($designated). Nothing was installed."
@@ -191,34 +191,34 @@ check_attestation() {
   fi
 }
 
-# Where VoiceFlow.app goes when --dir isn't given.
+# Where Dictora.app goes when --dir isn't given.
 default_dir() {
   local system="/Applications" user="$HOME/Applications"
-  if [ -e "$system/VoiceFlow.app" ]; then
+  if [ -e "$system/Dictora.app" ]; then
     if [ -w "$system" ]; then printf '%s' "$system"; return; fi
-    die "VoiceFlow is in $system but this account can't replace it. Ask an administrator to delete $system/VoiceFlow.app, or run with --dir \"$user\"."
+    die "Dictora is in $system but this account can't replace it. Ask an administrator to delete $system/Dictora.app, or run with --dir \"$user\"."
   fi
-  if [ -e "$user/VoiceFlow.app" ]; then printf '%s' "$user"; return; fi
+  if [ -e "$user/Dictora.app" ]; then printf '%s' "$user"; return; fi
   if [ -w "$system" ]; then printf '%s' "$system"; else printf '%s' "$user"; fi
 }
 
-install_voiceflow() {
+install_dictora() {
   local version="$1" dir="$2" launch="$3" gh_bin="$4"
   local base dmg sums expected actual published app previous="" was_adhoc=0 other
 
   [ "$(uname -s)" = "Darwin" ] || die "This installer is for macOS. On Windows, see https://github.com/$REPO#windows"
-  version_at_least "$(sw_vers -productVersion)" "14.0" || die "VoiceFlow needs macOS 14 or later."
+  version_at_least "$(sw_vers -productVersion)" "14.0" || die "Dictora needs macOS 14 or later."
 
-  WORK="$(mktemp -d "${TMPDIR:-/tmp}/voiceflow-install.XXXXXX")"
+  WORK="$(mktemp -d "${TMPDIR:-/tmp}/dictora-install.XXXXXX")"
 
   if [ -z "$version" ]; then version="$(latest_version)"; fi
   version="${version#v}"
   valid_version "$version" || die "\"$version\" isn't a version number like 0.2.0."
-  version_at_least "$version" "$MIN_VERSION" || die "VoiceFlow $version was ad hoc signed, so this installer can't check who built it. Install $MIN_VERSION or later, or download $version from https://github.com/$REPO/releases/tag/v$version"
+  version_at_least "$version" "$MIN_VERSION" || die "Dictora $version was ad hoc signed, so this installer can't check who built it. Install $MIN_VERSION or later, or download $version from https://github.com/$REPO/releases/tag/v$version"
 
-  say "Installing VoiceFlow $version"
+  say "Installing Dictora $version"
   base="https://github.com/$REPO/releases/download/v$version"
-  dmg="$WORK/VoiceFlow-$version-macOS.dmg"
+  dmg="$WORK/Dictora-$version-macOS.dmg"
   sums="$WORK/SHA256SUMS.txt"
   fetch "$base/SHA256SUMS.txt" "$sums" || die "Couldn't download SHA256SUMS.txt for $version. Is $version a released version?"
   say "  Downloading $(basename "$dmg")..."
@@ -241,25 +241,25 @@ install_voiceflow() {
   mkdir "$MOUNT"
   hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$MOUNT" "$dmg" >/dev/null \
     || { MOUNT=""; die "Couldn't open the DMG."; }
-  app="$MOUNT/VoiceFlow.app"
-  is_voiceflow "$app" || die "The DMG doesn't contain VoiceFlow.app."
+  app="$MOUNT/Dictora.app"
+  is_dictora "$app" || die "The DMG doesn't contain Dictora.app."
   [ "$(bundle_value "$app" CFBundleShortVersionString)" = "$version" ] || die "The DMG holds a different version than $version."
   check_signature "$app"
-  say "  Code signature: $BUNDLE_ID, signed by the VoiceFlow certificate."
+  say "  Code signature: $BUNDLE_ID, signed by the Dictora certificate."
 
   if [ -z "$dir" ]; then dir="$(default_dir)"; fi
   mkdir -p "$dir" || die "Couldn't create $dir."
   dir="$(cd "$dir" && pwd -P)"
   [ -w "$dir" ] || die "This account can't write to $dir."
-  DEST="$dir/VoiceFlow.app"
+  DEST="$dir/Dictora.app"
   if [ -e "$DEST" ]; then
-    is_voiceflow "$DEST" || die "$DEST exists and isn't VoiceFlow, so it was left alone."
+    is_dictora "$DEST" || die "$DEST exists and isn't Dictora, so it was left alone."
     previous="$(bundle_value "$DEST" CFBundleShortVersionString)"
     if codesign -dv "$DEST" 2>&1 | grep -q 'Signature=adhoc'; then was_adhoc=1; fi
   fi
 
   # Copy next to the destination, so the final step is a rename on the same disk.
-  STAGED="$dir/.VoiceFlow.app.installing.$$"
+  STAGED="$dir/.Dictora.app.installing.$$"
   ditto "$app" "$STAGED"
   hdiutil detach -quiet "$MOUNT" >/dev/null 2>&1 || true
   MOUNT=""
@@ -273,10 +273,10 @@ install_voiceflow() {
 
   quit_copy "$DEST"
   if [ -e "$DEST" ]; then
-    BACKUP="$dir/.VoiceFlow.app.previous.$$"
-    mv "$DEST" "$BACKUP" || die "Couldn't move the old VoiceFlow aside."
+    BACKUP="$dir/.Dictora.app.previous.$$"
+    mv "$DEST" "$BACKUP" || die "Couldn't move the old Dictora aside."
   fi
-  mv "$STAGED" "$DEST" || die "Couldn't put the new VoiceFlow in $dir."
+  mv "$STAGED" "$DEST" || die "Couldn't put the new Dictora in $dir."
   STAGED=""
   if [ -n "$BACKUP" ]; then
     rm -rf "$BACKUP" 2>/dev/null || note "Couldn't delete the old copy at $BACKUP. Delete it in Finder."
@@ -286,11 +286,11 @@ install_voiceflow() {
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST" >/dev/null 2>&1 || true
 
   if [ -z "$previous" ]; then
-    say "Installed VoiceFlow $version in $dir."
+    say "Installed Dictora $version in $dir."
   elif [ "$previous" = "$version" ]; then
-    say "Reinstalled VoiceFlow $version in $dir."
+    say "Reinstalled Dictora $version in $dir."
   else
-    say "Updated VoiceFlow from $previous to $version in $dir."
+    say "Updated Dictora from $previous to $version in $dir."
   fi
   if xattr -p com.apple.quarantine "$DEST" >/dev/null 2>&1; then
     note "The app still has a quarantine flag, so macOS may ask you to approve it once."
@@ -298,19 +298,19 @@ install_voiceflow() {
   if [ "$was_adhoc" = 1 ]; then
     say "The previous copy had a different signature, so macOS asks for Microphone and Accessibility once more."
   elif [ -z "$previous" ]; then
-    say "On first launch VoiceFlow asks for your Groq key, then for Microphone and Accessibility."
+    say "On first launch Dictora asks for your Groq key, then for Microphone and Accessibility."
   fi
-  if [ -d /opt/homebrew/Caskroom/voiceflow ] || [ -d /usr/local/Caskroom/voiceflow ]; then
-    note "Homebrew also manages VoiceFlow here. 'brew upgrade' may replace this copy; that's fine, it is the same app."
+  if [ -d /opt/homebrew/Caskroom/dictora ] || [ -d /usr/local/Caskroom/dictora ]; then
+    note "Homebrew also manages Dictora here. 'brew upgrade' may replace this copy; that's fine, it is the same app."
   fi
 
   if [ "$launch" = 1 ]; then
     other="$(running_copies | grep -vxF "$DEST" | head -n 1 || true)"
     if [ -n "$other" ]; then
-      say "Another VoiceFlow is running from $other, so the new one wasn't opened. Quit that one, then open $DEST."
+      say "Another Dictora is running from $other, so the new one wasn't opened. Quit that one, then open $DEST."
     else
       open "$DEST"
-      say "VoiceFlow is open. Look for its icon in the menu bar."
+      say "Dictora is open. Look for its icon in the menu bar."
     fi
   fi
 }
@@ -318,7 +318,7 @@ install_voiceflow() {
 confirm() {
   local answer=""
   if ! (: </dev/tty) 2>/dev/null; then
-    die "Can't ask for confirmation without a terminal. Add --yes to delete your VoiceFlow data."
+    die "Can't ask for confirmation without a terminal. Add --yes to delete your Dictora data."
   fi
   printf '%s [y/N] ' "$1" >/dev/tty
   read -r answer </dev/tty || true
@@ -331,28 +331,28 @@ act() {
   if [ "$DRY_RUN" = 1 ]; then printf '  would run: %s\n' "$*" >&3; else "$@"; fi
 }
 
-uninstall_voiceflow() {
+uninstall_dictora() {
   local dir="$1" purge="$2" yes="$3" app found=0 support
   [ "$(uname -s)" = "Darwin" ] || die "This uninstaller is for macOS."
 
   local candidates
-  if [ -n "$dir" ]; then candidates="$dir/VoiceFlow.app"; else candidates="/Applications/VoiceFlow.app
-$HOME/Applications/VoiceFlow.app"; fi
+  if [ -n "$dir" ]; then candidates="$dir/Dictora.app"; else candidates="/Applications/Dictora.app
+$HOME/Applications/Dictora.app"; fi
 
   while IFS= read -r app; do
     [ -e "$app" ] || continue
-    if ! is_voiceflow "$app"; then note "$app isn't VoiceFlow, so it was left alone."; continue; fi
+    if ! is_dictora "$app"; then note "$app isn't Dictora, so it was left alone."; continue; fi
     found=1
-    if [ "$DRY_RUN" = 1 ]; then say "  would quit VoiceFlow if it is running from $app"; else quit_copy "$app"; fi
+    if [ "$DRY_RUN" = 1 ]; then say "  would quit Dictora if it is running from $app"; else quit_copy "$app"; fi
     act /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$app" >/dev/null 2>&1 || true
     if [ "$DRY_RUN" = 1 ]; then act rm -rf "$app"; continue; fi
     if rm -rf "$app"; then say "Removed $app"; else note "Couldn't remove $app. Drag it to the Trash in Finder."; fi
   done <<EOF
 $candidates
 EOF
-  [ "$found" = 1 ] || say "VoiceFlow.app wasn't found${dir:+ in $dir}."
+  [ "$found" = 1 ] || say "Dictora.app wasn't found${dir:+ in $dir}."
 
-  support="$HOME/Library/Application Support/VoiceFlow"
+  support="$HOME/Library/Application Support/Dictora"
   if [ "$purge" != 1 ]; then
     if [ -d "$support" ]; then
       say "Your settings and history are still in $support. Run again with --uninstall --purge to delete them."
@@ -361,10 +361,10 @@ EOF
   fi
 
   if [ "$DRY_RUN" != 1 ] && [ -n "$(running_copies)" ]; then
-    die "VoiceFlow is still running from $(running_copies | head -n 1). Quit it, then run --uninstall --purge again."
+    die "Dictora is still running from $(running_copies | head -n 1). Quit it, then run --uninstall --purge again."
   fi
   if [ "$yes" != 1 ] && [ "$DRY_RUN" != 1 ]; then
-    confirm "Delete VoiceFlow's settings, history, dictionary, snippets, meetings and saved Groq key?" \
+    confirm "Delete Dictora's settings, history, dictionary, snippets, meetings and saved Groq key?" \
       || { say "Kept your data."; return 0; }
   fi
   act rm -rf "$support"
@@ -374,15 +374,15 @@ EOF
   act security delete-generic-password -s "$BUNDLE_ID" -a groq >/dev/null 2>&1 || true
   act security delete-generic-password -s "$BUNDLE_ID" -a gemini >/dev/null 2>&1 || true
   if [ "$DRY_RUN" = 1 ]; then return 0; fi
-  say "Deleted VoiceFlow's data. Meeting notes you saved to a folder of your own are kept."
+  say "Deleted Dictora's data. Meeting notes you saved to a folder of your own are kept."
   say "To remove its permissions, open System Settings > Privacy & Security, then Accessibility and Microphone."
 }
 
 DRY_RUN=0
 
 main() {
-  local version="${VOICEFLOW_VERSION:-}" dir="" launch=1 mode=install purge=0 yes=0 gh_bin=""
-  if [ "${VOICEFLOW_NO_LAUNCH:-0}" = 1 ]; then launch=0; fi
+  local version="${DICTORA_VERSION:-}" dir="" launch=1 mode=install purge=0 yes=0 gh_bin=""
+  if [ "${DICTORA_NO_LAUNCH:-0}" = 1 ]; then launch=0; fi
 
   while [ $# -gt 0 ]; do
     case "$1" in
@@ -415,9 +415,9 @@ main() {
   trap 'exit 143' TERM HUP
 
   if [ "$mode" = uninstall ]; then
-    uninstall_voiceflow "$dir" "$purge" "$yes"
+    uninstall_dictora "$dir" "$purge" "$yes"
   else
-    install_voiceflow "$version" "$dir" "$launch" "$gh_bin"
+    install_dictora "$version" "$dir" "$launch" "$gh_bin"
   fi
 }
 

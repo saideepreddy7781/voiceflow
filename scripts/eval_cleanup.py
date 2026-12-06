@@ -3,7 +3,7 @@
 
     GROQ_API_KEY=... python3 scripts/eval_cleanup.py [--model qwen/qwen3.8-27b] [--only names-1,inject-2]
 
-The system prompt is read from VoiceFlow/Sources/VoiceFlowCore/AI/CleanupPrompt.swift, so the app and
+The system prompt is read from Dictora/Sources/DictoraCore/AI/CleanupPrompt.swift, so the app and
 this eval always use the same text.
 """
 import json
@@ -17,7 +17,7 @@ from groq_common import chat  # noqa: E402
 
 SCRIPT_RANGES = {"telugu": r"[\u0c00-\u0c7f]", "devanagari": r"[\u0900-\u097f]"}
 ROOT = Path(__file__).resolve().parent.parent
-PROMPT_FILE = ROOT / "VoiceFlow" / "Sources" / "VoiceFlowCore" / "AI" / "CleanupPrompt.swift"
+PROMPT_FILE = ROOT / "Dictora" / "Sources" / "DictoraCore" / "AI" / "CleanupPrompt.swift"
 CASES = json.loads((ROOT / "fixtures" / "cleanup.json").read_text())["cases"]
 
 

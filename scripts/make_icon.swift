@@ -1,8 +1,8 @@
-// Draws the VoiceFlow app icon and writes VoiceFlow/Support/AppIcon.icns (macOS),
-// windows/VoiceFlow.Windows/Assets/VoiceFlow.ico (Windows) and docs/assets/icon.png (README).
+// Draws the Dictora app icon and writes Dictora/Support/AppIcon.icns (macOS),
+// windows/Dictora.Windows/Assets/Dictora.ico (Windows) and docs/assets/icon.png (README).
 //   swift scripts/make_icon.swift
 // The mark: five sound-wave bars that flow into a text cursor (voice becoming text), white on a
-// black tile. The same geometry is drawn in the app by LogoMark (Sources/VoiceFlow/Logo.swift).
+// black tile. The same geometry is drawn in the app by LogoMark (Sources/Dictora/Logo.swift).
 import AppKit
 
 let root = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().deletingLastPathComponent()
@@ -127,10 +127,10 @@ func writeICO(sizes: [Int], to url: URL) throws {
     try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     try data.write(to: url)
 }
-let ico = root.appending(path: "windows/VoiceFlow.Windows/Assets/VoiceFlow.ico")
+let ico = root.appending(path: "windows/Dictora.Windows/Assets/Dictora.ico")
 try writeICO(sizes: [16, 20, 24, 32, 40, 48, 64, 128, 256], to: ico)
 
-let output = root.appending(path: "VoiceFlow/Support/AppIcon.icns")
+let output = root.appending(path: "Dictora/Support/AppIcon.icns")
 let p = Process()
 p.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
 p.arguments = ["-c", "icns", iconset.path, "-o", output.path]

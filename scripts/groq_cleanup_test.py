@@ -23,7 +23,7 @@ def call(model, style, text):
     if model.startswith("openai/gpt-oss"): body["reasoning_effort"] = "low"
     if model.startswith("qwen/"): body["reasoning_effort"] = "none"
     req = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", json.dumps(body).encode(),
-        {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json", "User-Agent": "voiceflow-test"})
+        {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json", "User-Agent": "dictora-test"})
     t = time.time()
     try:
         d = json.load(urllib.request.urlopen(req, timeout=30))

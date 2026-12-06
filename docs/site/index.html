@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VoiceFlow: free, open-source voice typing for macOS and Windows</title>
+<title>Dictora: free, open-source voice typing for macOS and Windows</title>
 <meta name="description" content="Hold a key, speak, let go. Clean text appears where your cursor is, in any app. Free and open source. You bring your own Groq key.">
-<link rel="canonical" href="https://saideepreddy7781.github.io/voiceflow/">
+<link rel="canonical" href="https://saideepreddy7781.github.io/dictora/">
 <link rel="icon" href="icon.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="VoiceFlow: voice typing for macOS and Windows">
+<meta property="og:title" content="Dictora: voice typing for macOS and Windows">
 <meta property="og:description" content="Hold a key, speak, let go. Clean text appears where your cursor is, in any app. Free and open source.">
-<meta property="og:url" content="https://saideepreddy7781.github.io/voiceflow/">
-<meta property="og:image" content="https://saideepreddy7781.github.io/voiceflow/og.png">
+<meta property="og:url" content="https://saideepreddy7781.github.io/dictora/">
+<meta property="og:image" content="https://saideepreddy7781.github.io/dictora/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -65,20 +65,20 @@ footer ul{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 14px;padding:0;lis
 <body>
 <div class="wrap">
 <nav>
-  <a class="brand" href="#top"><img src="icon.png" alt="" width="26" height="26">VoiceFlow</a>
+  <a class="brand" href="#top"><img src="icon.png" alt="" width="26" height="26">Dictora</a>
   <ul>
     <li><a href="#install">Install</a></li>
-    <li><a href="https://github.com/saideepreddy7781/voiceflow">GitHub</a></li>
+    <li><a href="https://github.com/saideepreddy7781/dictora">GitHub</a></li>
   </ul>
 </nav>
 
 <main id="top">
 <h1>Hold a key.<br>Speak.<br><em>Let go.</em></h1>
-<p class="lead">Clean text appears where your cursor is, in any app on macOS or Windows. VoiceFlow is free and open source, and you bring your own Groq key.</p>
+<p class="lead">Clean text appears where your cursor is, in any app on macOS or Windows. Dictora is free and open source, and you bring your own Groq key.</p>
 <div class="cta">
   <a class="btn solid" href="#install">Install</a>
-  <a class="btn" href="https://github.com/saideepreddy7781/voiceflow/releases/latest">Download</a>
-  <a class="btn" href="https://github.com/saideepreddy7781/voiceflow">Read the source</a>
+  <a class="btn" href="https://github.com/saideepreddy7781/dictora/releases/latest">Download</a>
+  <a class="btn" href="https://github.com/saideepreddy7781/dictora">Read the source</a>
 </div>
 
 <div class="demo" aria-label="Example of cleanup">
@@ -106,13 +106,13 @@ footer ul{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 14px;padding:0;lis
 </section>
 
 <figure class="shot">
-  <img src="images/home.png" width="1400" height="949" alt="The VoiceFlow Home page on a Mac with searchable dictation history, showing demo data">
+  <img src="images/home.png" width="1400" height="949" alt="The Dictora Home page on a Mac with searchable dictation history, showing demo data">
   <figcaption>The Home page on a Mac, rendered from the real app with demo data.</figcaption>
 </figure>
 
 <div class="honest" id="know">
   <h2>What you should know first</h2>
-  <p><strong>Your audio goes to Groq.</strong> VoiceFlow has no servers of its own, and dictation needs an internet connection and your Groq key. <a href="https://github.com/saideepreddy7781/voiceflow/blob/main/docs/PRIVACY.md">The privacy page</a> lists exactly what is sent. <a href="https://console.groq.com/docs/legal/services-agreement">Groq's agreement</a> bars training on your API data. Groq may keep logs for up to 30 days for reliability and abuse, and <a href="https://console.groq.com/docs/your-data">Zero Data Retention</a> in Groq's console stops that (read 2026-11-10).</p>
+  <p><strong>Your audio goes to Groq.</strong> Dictora has no servers of its own, and dictation needs an internet connection and your Groq key. <a href="https://github.com/saideepreddy7781/dictora/blob/main/docs/PRIVACY.md">The privacy page</a> lists exactly what is sent. <a href="https://console.groq.com/docs/legal/services-agreement">Groq's agreement</a> bars training on your API data. Groq may keep logs for up to 30 days for reliability and abuse, and <a href="https://console.groq.com/docs/your-data">Zero Data Retention</a> in Groq's console stops that (read 2026-11-10).</p>
   <p><strong>The apps aren't notarized by Apple or signed for Windows.</strong> Both need paid accounts, and this free project doesn't have them. The one-line installers below check every download first and skip the security prompt. A copy you download yourself needs one extra click the first time: Open Anyway on a Mac, Run anyway on Windows.</p>
   <p><strong>The Windows app is new.</strong> It has passed automated checks on real Windows runners, and real-world testing on people's PCs is still early. Please report what breaks.</p>
 </div>
@@ -121,27 +121,27 @@ footer ul{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 14px;padding:0;lis
   <h2>Install</h2>
   <p>You also need a free key from <a href="https://console.groq.com/keys">console.groq.com/keys</a>.</p>
   <h3 class="os">macOS 14 or later: paste into Terminal</h3>
-  <pre><code>curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/voiceflow/main/scripts/install.sh | bash</code></pre>
-  <p>It checks the download's SHA-256 and that the app is signed by VoiceFlow's certificate, puts VoiceFlow in Applications without asking for your password, and opens it. Run it again to update. <a href="https://github.com/saideepreddy7781/voiceflow#macos">The README</a> shows how to uninstall.</p>
-  <p>Or download the DMG from <a href="https://github.com/saideepreddy7781/voiceflow/releases/latest">Releases</a> and drag VoiceFlow to Applications. The first time you open it, macOS says it can't verify the app. Click Done, then go to System Settings &gt; Privacy &amp; Security, scroll to Security and click Open Anyway. On macOS 15 and later, Control-click &gt; Open no longer gets past this. Homebrew installs need Open Anyway too.</p>
+  <pre><code>curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install.sh | bash</code></pre>
+  <p>It checks the download's SHA-256 and that the app is signed by Dictora's certificate, puts Dictora in Applications without asking for your password, and opens it. Run it again to update. <a href="https://github.com/saideepreddy7781/dictora#macos">The README</a> shows how to uninstall.</p>
+  <p>Or download the DMG from <a href="https://github.com/saideepreddy7781/dictora/releases/latest">Releases</a> and drag Dictora to Applications. The first time you open it, macOS says it can't verify the app. Click Done, then go to System Settings &gt; Privacy &amp; Security, scroll to Security and click Open Anyway. On macOS 15 and later, Control-click &gt; Open no longer gets past this. Homebrew installs need Open Anyway too.</p>
   <h3 class="os">Windows 10 or 11: paste into PowerShell</h3>
-  <pre><code>irm https://raw.githubusercontent.com/saideepreddy7781/voiceflow/main/scripts/install.ps1 | iex</code></pre>
-  <p>It picks the x64 or Arm build, checks its SHA-256, installs it for your account with a Start menu shortcut and an entry in Settings &gt; Apps, and starts it. No administrator rights needed. Smart App Control on Windows 11 still blocks unsigned apps, and if it is on, VoiceFlow can't run.</p>
-  <p>Or download <code>VoiceFlow-x.y.z-Windows-x64.exe</code> (most PCs) or <code>-arm64.exe</code> (Windows on Arm) from <a href="https://github.com/saideepreddy7781/voiceflow/releases/latest">Releases</a> and double-click it. When SmartScreen says "Windows protected your PC", click More info, then Run anyway.</p>
+  <pre><code>irm https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install.ps1 | iex</code></pre>
+  <p>It picks the x64 or Arm build, checks its SHA-256, installs it for your account with a Start menu shortcut and an entry in Settings &gt; Apps, and starts it. No administrator rights needed. Smart App Control on Windows 11 still blocks unsigned apps, and if it is on, Dictora can't run.</p>
+  <p>Or download <code>Dictora-x.y.z-Windows-x64.exe</code> (most PCs) or <code>-arm64.exe</code> (Windows on Arm) from <a href="https://github.com/saideepreddy7781/dictora/releases/latest">Releases</a> and double-click it. When SmartScreen says "Windows protected your PC", click More info, then Run anyway.</p>
   <h3 class="os">Why the warnings?</h3>
-  <p>Apple and Microsoft skip the prompt for apps whose developer pays for an identity they vouch for. VoiceFlow is free and doesn't pay for one. Instead, every release has a <code>SHA256SUMS.txt</code> and a GitHub build attestation that ties each file to the run that built it from the public source, and the installers check them for you. <a href="https://github.com/saideepreddy7781/voiceflow#why-does-my-computer-warn-me">More on checking a download</a>.</p>
+  <p>Apple and Microsoft skip the prompt for apps whose developer pays for an identity they vouch for. Dictora is free and doesn't pay for one. Instead, every release has a <code>SHA256SUMS.txt</code> and a GitHub build attestation that ties each file to the run that built it from the public source, and the installers check them for you. <a href="https://github.com/saideepreddy7781/dictora#why-does-my-computer-warn-me">More on checking a download</a>.</p>
 </section>
 </main>
 
 <footer>
   <ul>
-    <li><a href="https://github.com/saideepreddy7781/voiceflow">GitHub</a></li>
-    <li><a href="https://github.com/saideepreddy7781/voiceflow/blob/main/docs/PRIVACY.md">Privacy</a></li>
-    <li><a href="https://github.com/saideepreddy7781/voiceflow/blob/main/SECURITY.md">Security</a></li>
-    <li><a href="https://github.com/saideepreddy7781/voiceflow/blob/main/CONTRIBUTING.md">Contribute</a></li>
-    <li><a href="https://github.com/saideepreddy7781/voiceflow/blob/main/LICENSE">MIT License</a></li>
+    <li><a href="https://github.com/saideepreddy7781/dictora">GitHub</a></li>
+    <li><a href="https://github.com/saideepreddy7781/dictora/blob/main/docs/PRIVACY.md">Privacy</a></li>
+    <li><a href="https://github.com/saideepreddy7781/dictora/blob/main/SECURITY.md">Security</a></li>
+    <li><a href="https://github.com/saideepreddy7781/dictora/blob/main/CONTRIBUTING.md">Contribute</a></li>
+    <li><a href="https://github.com/saideepreddy7781/dictora/blob/main/LICENSE">MIT License</a></li>
   </ul>
-  VoiceFlow is an independent open-source project. There are no accounts and no analytics, on this page or in the app.
+  Dictora is an independent open-source project. There are no accounts and no analytics, on this page or in the app.
 </footer>
 </div>
 </body>

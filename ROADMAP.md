@@ -1,6 +1,6 @@
 # Roadmap
 
-This is the direction of the project, with no dates attached. VoiceFlow is free and maintained in spare
+This is the direction of the project, with no dates attached. Dictora is free and maintained in spare
 time, so things land when they are ready. If something here matters to you, say so on an issue or send a
 pull request.
 
@@ -32,7 +32,7 @@ pull request.
 
 ## Decisions that are settled
 
-- VoiceFlow stays free and open source under the MIT license.
+- Dictora stays free and open source under the MIT license.
 - You bring your own Groq key. There are no accounts, servers or analytics.
 - Distribution is through GitHub. The project has no Apple Developer account and is not on the App Store, so
   macOS builds are not notarized. [docs/RELEASING.md](docs/RELEASING.md) has the reasoning.

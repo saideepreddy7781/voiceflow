@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from groq_common import transcribe_verbose  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEECH = ROOT / "VoiceFlow" / "Sources" / "VoiceFlowCore" / "Speech"
+SPEECH = ROOT / "Dictora" / "Sources" / "DictoraCore" / "Speech"
 CLIPS = json.loads((ROOT / "fixtures" / "language_clips.json").read_text())["clips"]
 PAUSE = 3.2  # seconds between requests: 20 per minute on the free tier
 

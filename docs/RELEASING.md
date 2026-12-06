@@ -7,20 +7,20 @@ runs the Windows self-test and the installer test on x64 and Arm runners, publis
 repository:
 
 ```bash
-gh attestation verify VoiceFlow-0.1.0-macOS.dmg -R saideepreddy7781/voiceflow
+gh attestation verify Dictora-0.1.0-macOS.dmg -R saideepreddy7781/dictora
 ```
 
 ## Each release
 
 1. Bump the version in both places, to the same number:
-   - `CFBundleShortVersionString` (and `CFBundleVersion`) in `VoiceFlow/Support/Info.plist`
+   - `CFBundleShortVersionString` (and `CFBundleVersion`) in `Dictora/Support/Info.plist`
    - `<Version>` in `windows/Directory.Build.props`
 2. Write the notes in `docs/releases/vX.Y.Z.md`. List security fixes first.
 3. Run the checks locally:
    ```bash
-   swift test --package-path VoiceFlow
-   dotnet test windows/VoiceFlow.Core.Tests
-   GROQ_API_KEY=... swift test --package-path VoiceFlow --filter Live
+   swift test --package-path Dictora
+   dotnet test windows/Dictora.Core.Tests
+   GROQ_API_KEY=... swift test --package-path Dictora --filter Live
    GROQ_API_KEY=... python3 scripts/eval_cleanup.py
    python3 scripts/check_prompt_parity.py
    ```
@@ -32,7 +32,7 @@ gh attestation verify VoiceFlow-0.1.0-macOS.dmg -R saideepreddy7781/voiceflow
 
 ## Code signing
 
-VoiceFlow has no paid signing accounts of any kind. That is a project decision, so these are the rules:
+Dictora has no paid signing accounts of any kind. That is a project decision, so these are the rules:
 
 **macOS is self-signed, with one certificate kept for the life of the project.** An ad hoc signature changes
 with every build, so macOS treats each update as a new app and resets Microphone and Accessibility. A
@@ -47,8 +47,8 @@ Setup is a one-time step:
 
 ```bash
 scripts/make-signing-cert.sh ~/voiceflow-signing
-gh secret set MACOS_SIGN_P12 -R saideepreddy7781/voiceflow < ~/voiceflow-signing/voiceflow-signing.p12.base64
-gh secret set MACOS_SIGN_P12_PASSWORD -R saideepreddy7781/voiceflow < ~/voiceflow-signing/voiceflow-signing.p12.password
+gh secret set MACOS_SIGN_P12 -R saideepreddy7781/dictora < ~/voiceflow-signing/voiceflow-signing.p12.base64
+gh secret set MACOS_SIGN_P12_PASSWORD -R saideepreddy7781/dictora < ~/voiceflow-signing/voiceflow-signing.p12.password
 ```
 
 The script refuses to write inside a git work tree and never overwrites an existing identity. Keep a copy of
@@ -56,12 +56,12 @@ the `.p12` and its password somewhere private. If it is lost, the next release n
 every user grants permissions again.
 
 The release workflow imports the certificate into a temporary keychain and signs with the hardened runtime
-and `VoiceFlow.entitlements`. Without the secrets it warns and builds ad hoc, and with only one of the two
+and `Dictora.entitlements`. Without the secrets it warns and builds ad hoc, and with only one of the two
 secrets it fails. Each release's notes say which of these happened. CI on pull requests stays ad hoc, and
 forks don't get the secrets.
 
 To sign locally, import the `.p12` into a keychain and set `SIGN_IDENTITY` to its SHA-1 hash, or let
-`scripts/build-app.sh` find a "VoiceFlow Self-Signed" identity by itself.
+`scripts/build-app.sh` find a "Dictora Self-Signed" identity by itself.
 
 A Developer ID certificate and notarization would remove the Gatekeeper step and are possible with a paid
 Apple account, but this project doesn't use them.
@@ -74,15 +74,15 @@ is the route if that changes. Signing is the only thing that helps with Smart Ap
 
 `scripts/install.sh` (macOS) and `scripts/install.ps1` (Windows) are what the README's one-line commands run.
 They are served from the `main` branch, so a change merged to `main` reaches users straight away. The Pages
-site also serves `install.sh` at `https://saideepreddy7781.github.io/voiceflow/install.sh`, copied from `main`
+site also serves `install.sh` at `https://saideepreddy7781.github.io/dictora/install.sh`, copied from `main`
 at each deploy.
 
 They read these release assets, so don't rename them:
 
 | Asset | Used by |
 |---|---|
-| `VoiceFlow-X.Y.Z-macOS.dmg` | install.sh |
-| `VoiceFlow-X.Y.Z-Windows-x64.exe`, `VoiceFlow-X.Y.Z-Windows-arm64.exe` | install.ps1 |
+| `Dictora-X.Y.Z-macOS.dmg` | install.sh |
+| `Dictora-X.Y.Z-Windows-x64.exe`, `Dictora-X.Y.Z-Windows-arm64.exe` | install.ps1 |
 | `SHA256SUMS.txt` | both |
 | `designated-requirement.txt` (from 0.3.0) | install.sh, which refuses a release whose file disagrees with its pin |
 
@@ -103,7 +103,7 @@ An unsigned program that installs a keyboard hook, reads the clipboard and sends
 keylogger to a heuristic scanner. These choices keep the exe as easy to judge as possible:
 
 - **The single-file bundle isn't compressed** (`EnableCompressionInSingleFile` is false in
-  `VoiceFlow.Windows.csproj`). In the compressed 0.2.0 x64 exe, 35 of its 45 megabytes have more than 7.9
+  `Dictora.Windows.csproj`). In the compressed 0.2.0 x64 exe, 35 of its 45 megabytes have more than 7.9
   bits of entropy per byte, which is what packed or encrypted payloads look like. Uncompressed, no megabyte
   does (measured 2026-11-16). Packing is a classic malware trait ([MITRE ATT&CK T1027.002](https://attack.mitre.org/techniques/T1027/002/)),
   and Microsoft notes that compression also costs start-up time, because the assemblies are decompressed
@@ -111,14 +111,14 @@ keylogger to a heuristic scanner. These choices keep the exe as easy to judge as
   The cost is download size: x64 goes from 47.1 MB to 97.8 MB and arm64 from 45.9 MB to 104.6 MB. No
   public test shows this flag alone changes Defender's verdict, so treat it as a likely help, and check
   VirusTotal results before and after.
-- **Version information is complete.** The exe's file properties list VoiceFlow, Saideep Reddy, the
+- **Version information is complete.** The exe's file properties list Dictora, Saideep Reddy, the
   copyright and the version, from `windows/Directory.Build.props`. CI fails if any of them goes missing.
 - **One exe, not a zip.** A zip doesn't help: Windows copies the Mark of the Web to files extracted from a
   downloaded zip, and Defender has flagged zipped .NET programs that it accepted unzipped
   ([one report, December 2024](https://dylanbeattie.net/2024/12/09/dotnet-9-aot-zip-file-windows-defender-false-positives.html)).
   A folder install is possible later through the installer, which would avoid one thing scanners notice:
   on first launch the single exe unpacks its native libraries (Skia, HarfBuzz, ANGLE) to
-  `%TEMP%\.net\VoiceFlow` and loads them from there.
+  `%TEMP%\.net\Dictora` and loads them from there.
 
 ### When a scanner flags a release
 
@@ -138,7 +138,7 @@ keylogger to a heuristic scanner. These choices keep the exe as easy to judge as
 
 ## Homebrew and winget
 
-The release workflow updates `Casks/voiceflow.rb` on `main` using its own token, so no personal access token
+The release workflow updates `Casks/dictora.rb` on `main` using its own token, so no personal access token
 is stored. If `main` doesn't accept the push it opens a pull request instead. See
 [packaging/homebrew.md](packaging/homebrew.md) for what users see. A winget manifest is drafted in
 [packaging/winget/](packaging/winget/) and nothing has been submitted.

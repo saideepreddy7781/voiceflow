@@ -37,7 +37,7 @@ jobs:
         name: Tag matches the app versions
         run: |
           tag="${GITHUB_REF_NAME#v}"
-          mac="$(python3 -c 'import plistlib; print(plistlib.load(open("VoiceFlow/Support/Info.plist","rb"))["CFBundleShortVersionString"])')"
+          mac="$(python3 -c 'import plistlib; print(plistlib.load(open("Dictora/Support/Info.plist","rb"))["CFBundleShortVersionString"])')"
           win="$(grep -oPm1 '(?<=<Version>)[^<]+' windows/Directory.Build.props)"
           echo "tag=$tag macOS=$mac Windows=$win"
           [ "$tag" = "$mac" ] && [ "$tag" = "$win" ] || { echo "Version mismatch"; exit 1; }
@@ -55,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Unit tests
-        run: swift test --package-path VoiceFlow
+        run: swift test --package-path Dictora
       # Without these secrets the build is ad hoc signed. See docs/RELEASING.md.
       - name: Import the signing identity into a temporary keychain
         env:
@@ -86,7 +86,7 @@ jobs:
           name: macos
           # designated-requirement.txt is published too: scripts/install.sh compares it with its pin.
           path: |
-            build/VoiceFlow-${{ needs.version.outputs.version }}-macOS.dmg
+            build/Dictora-${{ needs.version.outputs.version }}-macOS.dmg
             build/designated-requirement.txt
           if-no-files-found: error
 
@@ -102,30 +102,30 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - name: Unit tests
-        run: dotnet test windows/VoiceFlow.Core.Tests -c Release
-      # Single file, uncompressed. The settings are in VoiceFlow.Windows.csproj; docs/RELEASING.md says why.
+        run: dotnet test windows/Dictora.Core.Tests -c Release
+      # Single file, uncompressed. The settings are in Dictora.Windows.csproj; docs/RELEASING.md says why.
       - name: Publish x64 and arm64
         shell: pwsh
         run: |
           $v = '${{ needs.version.outputs.version }}'
           New-Item -ItemType Directory -Force dist | Out-Null
           foreach ($arch in 'x64', 'arm64') {
-            dotnet publish windows/VoiceFlow.Windows -c Release -r "win-$arch" --self-contained true `
+            dotnet publish windows/Dictora.Windows -c Release -r "win-$arch" --self-contained true `
               -p:PublishSingleFile=true -o "out/win-$arch"
             if ($LASTEXITCODE -ne 0) { throw "publish failed for $arch" }
-            Copy-Item "out/win-$arch/VoiceFlow.exe" "dist/VoiceFlow-$v-Windows-$arch.exe"
-            '{0}: {1:N1} MB' -f $arch, ((Get-Item "out/win-$arch/VoiceFlow.exe").Length / 1MB)
+            Copy-Item "out/win-$arch/Dictora.exe" "dist/Dictora-$v-Windows-$arch.exe"
+            '{0}: {1:N1} MB' -f $arch, ((Get-Item "out/win-$arch/Dictora.exe").Length / 1MB)
           }
       - name: Self-test (x64)
         shell: pwsh
         run: |
           $v = '${{ needs.version.outputs.version }}'
-          $p = Start-Process "dist/VoiceFlow-$v-Windows-x64.exe" -ArgumentList '--self-test','--self-test-out','selftest.txt' -Wait -PassThru
+          $p = Start-Process "dist/Dictora-$v-Windows-x64.exe" -ArgumentList '--self-test','--self-test-out','selftest.txt' -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Self-test failed with exit code $($p.ExitCode)" }
       - name: Installer test (x64)
         shell: pwsh
-        run: ./scripts/test-install-windows.ps1 -Exe "dist/VoiceFlow-${{ needs.version.outputs.version }}-Windows-x64.exe" -Version '${{ needs.version.outputs.version }}' -Arch x64 -SkipNetwork
+        run: ./scripts/test-install-windows.ps1 -Exe "dist/Dictora-${{ needs.version.outputs.version }}-Windows-x64.exe" -Version '${{ needs.version.outputs.version }}' -Arch x64 -SkipNetwork
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
@@ -148,12 +148,12 @@ jobs:
         shell: pwsh
         run: |
           $v = '${{ needs.version.outputs.version }}'
-          $p = Start-Process "dist/VoiceFlow-$v-Windows-arm64.exe" -ArgumentList '--self-test','--self-test-out','selftest.txt' -Wait -PassThru
+          $p = Start-Process "dist/Dictora-$v-Windows-arm64.exe" -ArgumentList '--self-test','--self-test-out','selftest.txt' -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Self-test failed with exit code $($p.ExitCode)" }
       - name: Installer test (arm64)
         shell: pwsh
-        run: ./scripts/test-install-windows.ps1 -Exe "dist/VoiceFlow-${{ needs.version.outputs.version }}-Windows-arm64.exe" -Version '${{ needs.version.outputs.version }}' -Arch arm64 -SkipNetwork
+        run: ./scripts/test-install-windows.ps1 -Exe "dist/Dictora-${{ needs.version.outputs.version }}-Windows-arm64.exe" -Version '${{ needs.version.outputs.version }}' -Arch arm64 -SkipNetwork
 
   publish:
     needs: [version, macos, windows, windows-arm64-test]
@@ -190,7 +190,7 @@ jobs:
           scripts/release-notes.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" dist/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "VoiceFlow ${{ needs.version.outputs.version }}" \
+            --title "Dictora ${{ needs.version.outputs.version }}" \
             --notes-file "$RUNNER_TEMP/notes.md" \
             --verify-tag
 
@@ -212,17 +212,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          current="$(sed -nE 's/^  version "([^"]+)"/\1/p' Casks/voiceflow.rb)"
+          current="$(sed -nE 's/^  version "([^"]+)"/\1/p' Casks/dictora.rb)"
           newest="$(printf '%s\n%s\n' "$current" "$VERSION" | sort -V | tail -1)"
           if [ "$newest" != "$VERSION" ] || [ "$current" = "$VERSION" ]; then
             echo "Cask is at $current; nothing to do for $VERSION."
             exit 0
           fi
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --pattern "VoiceFlow-$VERSION-macOS.dmg" --dir "$RUNNER_TEMP"
-          sha="$(sha256sum "$RUNNER_TEMP/VoiceFlow-$VERSION-macOS.dmg" | cut -d' ' -f1)"
+            --pattern "Dictora-$VERSION-macOS.dmg" --dir "$RUNNER_TEMP"
+          sha="$(sha256sum "$RUNNER_TEMP/Dictora-$VERSION-macOS.dmg" | cut -d' ' -f1)"
           scripts/update-cask.sh "$VERSION" "$sha"
-          ruby -c Casks/voiceflow.rb
+          ruby -c Casks/dictora.rb
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Commit the cask to main, or open a pull request if main is protected
         if: steps.cask.outputs.changed == 'true'
@@ -232,7 +232,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Casks/voiceflow.rb
+          git add Casks/dictora.rb
           git commit -m "Update the Homebrew cask to $VERSION"
           if git push origin HEAD:main; then
             exit 0
@@ -245,7 +245,7 @@ jobs:
             echo "::warning::main is protected: opened a pull request for the cask update."
           else
             echo "::warning::Could not update the cask automatically. Run scripts/update-cask.sh by hand."
-            { echo '```ruby'; cat Casks/voiceflow.rb; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            { echo '```ruby'; cat Casks/dictora.rb; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
 
   site:
