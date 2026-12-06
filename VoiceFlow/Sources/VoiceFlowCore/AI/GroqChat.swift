@@ -6,7 +6,7 @@ public struct GroqChat: Sendable {
     let session: URLSession
     let gate: GroqGate
 
-    public init(apiKey: String, session: URLSession = .shared, gate: GroqGate = .shared) {
+    public init(apiKey: String, session: URLSession = GroqSession.shared, gate: GroqGate = .shared) {
         self.apiKey = apiKey
         self.session = session
         self.gate = gate

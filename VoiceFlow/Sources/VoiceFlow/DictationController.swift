@@ -49,6 +49,7 @@ final class DictationController {
 
     func begin(_ kind: SessionKind) {
         guard !recorder.isRecording else { return }
+        GroqSession.warmUp()   // open the connection while the person is still speaking
         if processing != nil {
             model.pill.show("Still finishing the last dictation…", seconds: 1.5)
             model.resetHotkeySession()

@@ -1,3 +1,4 @@
+import VoiceFlowCore
 import AppKit
 import SwiftUI
 
@@ -78,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated {
             guard let model = Self.model else { return }
             WindowManager.shared.start(model: model)
+            GroqSession.warmUp()
         }
         DistributedNotificationCenter.default().addObserver(forName: Self.showHubNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { WindowManager.shared.showHub() }

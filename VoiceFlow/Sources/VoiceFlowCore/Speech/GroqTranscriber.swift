@@ -99,7 +99,7 @@ public struct GroqTranscriber: Transcriber {
     let gate: GroqGate
 
     public init(apiKey: String, model: String = "whisper-large-v3-turbo", fallbackModel: String? = "whisper-large-v3",
-                session: URLSession = .shared, gate: GroqGate = .shared) {
+                session: URLSession = GroqSession.shared, gate: GroqGate = .shared) {
         self.apiKey = apiKey
         self.model = model
         self.fallbackModel = fallbackModel == model ? nil : fallbackModel
@@ -286,14 +286,31 @@ public struct GroqTranscriber: Transcriber {
 
 /// Shared HTTP handling for Groq calls.
 enum GroqHTTP {
-    static func send(_ request: URLRequest, session: URLSession) async throws -> (Data, HTTPURLResponse) {
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch {
-            throw ProviderError.network(error.localizedDescription)
+    /// Sends a request, retrying brief network failures and 5xx answers. Rate limits and bad keys are
+    /// not retried here: callers decide what to do with those.
+    static func send(_ request: URLRequest, session: URLSession,
+                     maxAttempts: Int = RetryPolicy.maxAttempts,
+                     pause: @Sendable (Double) async throws -> Void = { try await Task.sleep(for: .seconds($0)) })
+        async throws -> (Data, HTTPURLResponse) {
+        var attempt = 1
+        while true {
+            do {
+                return try await sendOnce(request, session: session)
+            } catch {
+                guard attempt < maxAttempts, RetryPolicy.isTransient(error) else { throw describe(error) }
+                try await pause(RetryPolicy.delay(afterAttempt: attempt))
+                attempt += 1
+            }
         }
+    }
+
+    private static func describe(_ error: Error) -> Error {
+        if let url = error as? URLError { return ProviderError.network(RetryPolicy.friendlyMessage(for: url)) }
+        return error
+    }
+
+    private static func sendOnce(_ request: URLRequest, session: URLSession) async throws -> (Data, HTTPURLResponse) {
+        let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw ProviderError.badResponse }
         switch http.statusCode {
         case 200: return (data, http)

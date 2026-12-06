@@ -18,7 +18,7 @@ public enum KeyCheckResult: Equatable, Sendable {
 public struct KeyTester: Sendable {
     private let session: URLSession
 
-    public init(session: URLSession = .shared) {
+    public init(session: URLSession = GroqSession.shared) {
         self.session = session
     }
 
