@@ -95,6 +95,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Quitting (or logging out) during a meeting: save the meeting before exiting.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        // A paste in the last half second may still hold the clipboard: give it back before exiting.
+        MainActor.assumeIsolated { TextInserter.flushClipboard() }
         let recording = MainActor.assumeIsolated { Self.model?.notetaker.isRecording == true }
         guard recording else { return .terminateNow }
         Task { @MainActor in

@@ -27,7 +27,7 @@
       </StackPanel>
     </Border>
     <TextBlock Classes="callout muted wrap" Text="Free and open source under the MIT License. Speech and cleanup run on your own Groq key."/>
-    <Button Classes="link" Command="{Binding OpenRepoCommand}" HorizontalAlignment="Left">
+    <Button Classes="link" Command="{Binding OpenRepoCommand}" HorizontalAlignment="Left" AutomationProperties.Name="github.com/saideepreddy7781/dictora">
       <StackPanel Orientation="Horizontal" Spacing="4">
         <TextBlock Text="github.com/saideepreddy7781/dictora" FontSize="13"/>
         <PathIcon Data="{StaticResource IconOpen}" Width="12" Height="12"/>

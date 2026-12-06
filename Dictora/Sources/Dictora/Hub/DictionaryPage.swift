@@ -103,8 +103,8 @@ private struct DictionaryRow: View {
             if entry.source == .autoLearned { Badge(text: "Learned") }
             Spacer(minLength: Spacing.xs)
             HoverActions(visible: hovering) {
-                IconButton(symbol: "pencil", help: "Edit", action: onEdit)
-                IconButton(symbol: "trash", help: "Delete", action: onDelete)
+                IconButton(symbol: "pencil", help: "Edit word", action: onEdit)
+                IconButton(symbol: "trash", help: "Delete word", action: onDelete)
             }
         }
         .padding(.horizontal, Spacing.md).frame(minHeight: 44)

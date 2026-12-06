@@ -114,13 +114,18 @@ public enum TextInserter {
         return !old.isSameElement(as: new)
     }
 
-    /// Reads the field back after a paste. Slow apps get one more look before it counts as not landed.
+    /// How long after ⌘V the field is read back, in milliseconds. Most apps apply a paste within the first
+    /// two looks; slow ones get until about half a second before it counts as not landed.
+    static let pasteChecksMs: [Int] = [30, 50, 80, 120, 220]
+
+    /// Reads the field back after a paste, returning as soon as the text shows up.
     private static func confirmPaste(_ text: String, before: String?, element: AXUIElement?) async -> InsertResult {
         guard let element else { return .pastedUnverified }
-        var verification = InsertionPolicy.verifyPaste(before: before, after: ContextReader.value(of: element), inserted: text)
-        if verification != .landed {
-            try? await Task.sleep(for: .milliseconds(250))
+        var verification = PasteVerification.unknown
+        for wait in pasteChecksMs {
+            try? await Task.sleep(for: .milliseconds(wait))
             verification = InsertionPolicy.verifyPaste(before: before, after: ContextReader.value(of: element), inserted: text)
+            if verification == .landed { break }
         }
         switch verification {
         case .landed: return .pastedVerified
@@ -207,9 +212,33 @@ public enum TextInserter {
         if !items.isEmpty { pb.writeObjects(items) }
     }
 
-    /// Pastes `text` with ⌘V, then restores whatever was on the clipboard. The temporary item stays on
-    /// this Mac (not synced by Universal Clipboard) and is marked so clipboard managers skip it.
+    /// The clipboard restore still waiting after the last paste, if any.
+    private static var pendingRestore: Task<Void, Never>?
+    private static var pendingSaved: (items: [[(NSPasteboard.PasteboardType, Data)]], changeCount: Int)?
+
+    /// Puts the user's clipboard back now if a paste is still holding it. Called by the timer and at quit.
+    public static func flushClipboard() {
+        guard let pending = pendingSaved else { return }
+        pendingSaved = nil
+        // Restore only if nothing else used the clipboard meanwhile.
+        if NSPasteboard.general.changeCount == pending.changeCount { restoreClipboard(pending.items) }
+    }
+
+    /// How long the pasted text stays on the clipboard. Slow apps read it late; restoring too early would
+    /// paste the old contents.
+    static let clipboardHoldMs = 500
+
+    /// Waits for the last paste's clipboard restore. Anything that saves the clipboard calls this first,
+    /// so it never saves Dictora's own temporary text in place of the user's.
+    public static func settleClipboard() async {
+        await pendingRestore?.value
+    }
+
+    /// Pastes `text` with ⌘V and returns at once. The clipboard is restored half a second later in the
+    /// background, so the next dictation can start while the target app is still reading it. The temporary
+    /// item stays on this Mac (not synced by Universal Clipboard) and is marked so clipboard managers skip it.
     public static func paste(_ text: String) async {
+        await settleClipboard()
         let pb = NSPasteboard.general
         let saved = saveClipboard()
         pb.prepareForNewContents(with: .currentHostOnly)
@@ -220,12 +249,12 @@ public enum TextInserter {
         let changeCount = pb.changeCount
 
         postKey(9, flags: .maskCommand) // ⌘V
-        // Slow apps read the clipboard late; restoring too early would paste the old contents.
-        try? await Task.sleep(for: .milliseconds(500))
-
-        // Restore only if nothing else used the clipboard meanwhile.
-        guard pb.changeCount == changeCount else { return }
-        restoreClipboard(saved)
+        pendingSaved = (saved, changeCount)
+        pendingRestore = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(clipboardHoldMs))
+            flushClipboard()
+            pendingRestore = nil
+        }
     }
 
     static func postKey(_ keyCode: CGKeyCode, flags: CGEventFlags) {

@@ -490,9 +490,11 @@ struct FlowBarView: View {
             }
         case .listening:
             pill { Bars(levels: state.levels, color: BarStyle.bars, frozen: false) }
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Listening")
         case .processing:
             pill { Bars(levels: state.levels, color: BarStyle.bars, frozen: true) }
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Processing")
         case .handsFree, .command:
             pill {
@@ -503,9 +505,12 @@ struct FlowBarView: View {
                             .accessibilityLabel("Command Mode")
                     }
                     Bars(levels: state.levels, color: BarStyle.bars, frozen: false)
+                        .accessibilityHidden(true)
                     RoundButton(symbol: "checkmark", filled: true, help: "Finish") { state.onConfirm?() }
                 }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(state.phase == .command ? "Command Mode, listening" : "Hands-free, listening")
         }
     }
 
@@ -554,6 +559,12 @@ struct FlowBarView: View {
             .padding(5)
             .contentShape(Capsule())
             .gesture(move { state.onStartHandsFree?() })
+            // The tap lives in a drag gesture, so VoiceOver needs the button trait and an action of its own.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Start dictation")
+            .accessibilityHint("Starts hands-free dictation. The shortcut menu can hide the bar or change the language.")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { state.onStartHandsFree?() }
             .contextMenu {
                 Button("Hide for 1 hour") { state.onHideForHour?() }
                 Menu("Language") {
@@ -642,6 +653,7 @@ private struct Bars: View {
     let levels: [Float]
     let color: Color
     let frozen: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(alignment: .center, spacing: 2.5) {
@@ -652,7 +664,13 @@ private struct Bars: View {
             }
         }
         .frame(height: 22)
-        .animation(frozen ? .easeInOut(duration: 0.6).repeatForever(autoreverses: true) : .linear(duration: 0.06), value: levels)
+        .animation(animation, value: levels)
+    }
+
+    /// With Reduce Motion on, the processing bars hold still at their dimmed state instead of pulsing.
+    private var animation: Animation? {
+        guard frozen else { return .linear(duration: 0.06) }
+        return reduceMotion ? nil : .easeInOut(duration: 0.6).repeatForever(autoreverses: true)
     }
 }
 

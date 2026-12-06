@@ -94,20 +94,19 @@ internal sealed class TextInserter(ClipboardService clipboard)
     /// <param name="verify">False to skip reading the field back.</param>
     async Task<InsertOutcome> PasteCheckedAsync(string text, bool terminal, string? before, bool verify = true)
     {
+        await SettleClipboardAsync();
         var saved = await clipboard.SaveAsync();
         var sequence = await clipboard.SetTextAsync(OutputSafety.ToClipboardText(text), transient: true);
         if (sequence == null) return new(InsertResult.Failed, DeliveryReason.Blocked, DeliveryDetail.ClipboardLocked);
         await InputSender.PrepareForChordAsync();
         var sent = terminal ? InputSender.ShiftInsert() : InputSender.CtrlV();
         if (!sent) Logger.Warn("SendInput was blocked (UIPI or secure desktop)");
-        // Verification runs inside the wait the clipboard needs anyway, so it adds no delay.
-        var check = sent && verify && !terminal ? VerifyAsync(text.TrimStart(), before) : Task.FromResult(PasteCheck.Unknown);
-        // Slow apps read the clipboard late; restoring too early would paste the old contents.
-        await Task.WhenAll(check, Task.Delay(500));
-        // Restore only if nothing else used the clipboard meanwhile.
-        if (saved != null && ClipboardService.SequenceNumber == sequence) await clipboard.RestoreAsync(saved);
+        // The clipboard is put back in the background, so a verified paste returns as soon as it shows up
+        // and the next dictation can start while a slow app is still reading the clipboard.
+        pendingRestore = RestoreLaterAsync(saved, sequence.Value);
+        var check = sent && verify && !terminal ? await VerifyAsync(text.TrimStart(), before) : PasteCheck.Unknown;
         if (!sent) return new(InsertResult.Failed, DeliveryReason.Blocked, DeliveryDetail.InputRefused, before);
-        var (reason, detail) = InsertionPolicy.ReasonFor(await check);
+        var (reason, detail) = InsertionPolicy.ReasonFor(check);
         var result = reason switch
         {
             DeliveryReason.PastedVerified => InsertResult.Pasted,
@@ -115,6 +114,25 @@ internal sealed class TextInserter(ClipboardService clipboard)
             _ => InsertResult.PastedUnverified,
         };
         return new(result, reason, detail, before);
+    }
+
+    /// <summary>How long the pasted text stays on the clipboard. Slow apps read it late; restoring too early would paste the old contents.</summary>
+    internal const int ClipboardHoldMs = 500;
+
+    Task pendingRestore = Task.CompletedTask;
+
+    /// <summary>Waits for the last paste's clipboard restore, so the user's clipboard is never saved as Dictora's temporary text.</summary>
+    public Task SettleClipboardAsync() => pendingRestore;
+
+    async Task RestoreLaterAsync(List<ClipboardItem>? saved, uint sequence)
+    {
+        try
+        {
+            await Task.Delay(ClipboardHoldMs);
+            // Restore only if nothing else used the clipboard meanwhile.
+            if (saved != null && ClipboardService.SequenceNumber == sequence) await clipboard.RestoreAsync(saved);
+        }
+        catch (Exception e) { Logger.Warn($"Clipboard restore failed: {e.GetType().Name}"); }
     }
 
     /// <summary>Reads the field back until the text shows up or the time runs out. Apps apply a paste asynchronously.</summary>
@@ -145,6 +163,7 @@ internal sealed class TextInserter(ClipboardService clipboard)
     /// </summary>
     public async Task<string?> CopySelectionAsync()
     {
+        await SettleClipboardAsync();
         var saved = await clipboard.SaveAsync();
         var before = ClipboardService.SequenceNumber;
         await InputSender.PrepareForChordAsync();

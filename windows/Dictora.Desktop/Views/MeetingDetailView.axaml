@@ -30,7 +30,7 @@
         </Border>
         <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
           <Button Content="Copy as Markdown" Command="{Binding CopyMarkdownCommand}"/>
-          <Button Command="{Binding ExportMarkdownCommand}">
+          <Button Command="{Binding ExportMarkdownCommand}" AutomationProperties.Name="Export Markdown">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <PathIcon Data="{StaticResource IconArrowDownload}" Width="16" Height="16"/>
               <TextBlock Text="Export Markdown" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"/>

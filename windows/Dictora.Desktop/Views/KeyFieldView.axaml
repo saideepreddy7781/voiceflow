@@ -24,7 +24,7 @@
       <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14" Foreground="{DynamicResource Signal}" IsVisible="{Binding !ResultOk}"/>
       <TextBlock Text="{Binding Result}" Classes="callout wrap" VerticalAlignment="Center"/>
     </StackPanel>
-    <Button Classes="link" Command="{Binding OpenKeysPageCommand}" HorizontalAlignment="Left">
+    <Button Classes="link" Command="{Binding OpenKeysPageCommand}" HorizontalAlignment="Left" AutomationProperties.Name="Get a free key at console.groq.com">
       <StackPanel Orientation="Horizontal" Spacing="4">
         <TextBlock Text="Get a free key at console.groq.com" FontSize="13"/>
         <PathIcon Data="{StaticResource IconOpen}" Width="12" Height="12"/>

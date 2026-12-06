@@ -551,6 +551,7 @@ final class DictationController {
 
     /// Copies the selection with ⌘C when Accessibility cannot read it (Electron apps), then restores the clipboard.
     private static func copySelection() async -> String? {
+        await TextInserter.settleClipboard()
         let pb = NSPasteboard.general
         let saved = TextInserter.saveClipboard()
         let before = pb.changeCount

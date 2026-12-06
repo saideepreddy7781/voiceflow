@@ -61,8 +61,8 @@ struct InsightsPage: View {
                         if s.dayStreak > 1 { streak("Current streak: \(s.dayStreak) days") }
                         if s.longestStreak > 0 { streak("Longest: \(s.longestStreak) days") }
                         HStack(spacing: Spacing.xxs) {
-                            IconButton(symbol: "chevron.left", help: "Earlier") { weekOffset += 4 }
-                            IconButton(symbol: "chevron.right", help: "Later") { weekOffset = max(0, weekOffset - 4) }
+                            IconButton(symbol: "chevron.left", help: "Show earlier weeks") { weekOffset += 4 }
+                            IconButton(symbol: "chevron.right", help: "Show later weeks") { weekOffset = max(0, weekOffset - 4) }
                                 .disabled(weekOffset == 0)
                         }
                     }

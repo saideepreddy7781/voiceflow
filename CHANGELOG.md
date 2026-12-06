@@ -28,8 +28,21 @@ All notable changes to Dictora (called VoiceFlow before 0.4.0) are recorded here
   504) is retried up to twice with a short backoff. Rate limits, a rejected key and timeouts are not retried, so a
   real problem still shows at once, and an offline Mac or PC gets a plain "You're offline" message.
 
+### Accessibility
+
+- VoiceOver and Narrator now name every settings switch, list and icon button (for example "Delete snippet",
+  "Copy transcript", "Show earlier weeks"), and row actions that appear on hover stay visible while a screen
+  reader is on. The Mac Flow bar's resting bubble can be started from VoiceOver, and its pulse stays still when
+  Reduce Motion is on.
+- On Windows, the Scratchpad's "Dictate hands-free" button did nothing. It now starts hands-free dictation, as
+  on the Mac.
+
 ### Performance
 
+- Back-to-back dictation is faster. After a paste, the app used to wait half a second for the target app to read
+  the clipboard before it would accept the next dictation, and a quick second press showed "Still finishing the
+  last dictation". The clipboard is now restored in the background, the done sound plays as soon as the text
+  shows up, and the next dictation can start at once (macOS and Windows).
 - The connection to Groq is opened at launch and again when you start speaking, so the first dictation no longer
   pays for a cold secure handshake. Reused connections, keep-alive pings and a tuned session on every platform.
 

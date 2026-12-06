@@ -425,6 +425,9 @@ public sealed partial class ScratchpadViewModel : ObservableObject
 
     public bool HasNote => SelectedRow != null;
 
+    /// <summary>Starts hands-free dictation into the note, as the Flow bar's mic does.</summary>
+    [RelayCommand] void DictateHandsFree() => _services.Dictation.StartHandsFree();
+
     partial void OnSearchTextChanged(string value) => Refresh();
 
     partial void OnSelectedRowChanged(NoteRow? value)

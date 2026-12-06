@@ -387,6 +387,8 @@ struct VerticalScroll<Content: View>: View {
 @MainActor
 enum KeyboardFocus {
     static var showsRing: Bool { !AppRuntime.isDemo && NSApp?.isFullKeyboardAccessEnabled == true }
+    /// Row actions that normally appear on hover stay on screen for keyboard and VoiceOver users.
+    static var keepsRowActionsVisible: Bool { showsRing || (!AppRuntime.isDemo && NSWorkspace.shared.isVoiceOverEnabled) }
 }
 
 /// The sidebar material behind a Settings-style column; a flat colour in demo mode.
@@ -589,6 +591,7 @@ struct VFCheckboxStyle: ToggleStyle {
             }
             .buttonStyle(.quiet())
             .accessibilityValue(configuration.isOn ? "On" : "Off")
+            .accessibilityAddTraits(.isToggle)
         }
     }
 }
@@ -631,14 +634,15 @@ struct CardCheck: View {
 
 // MARK: Rows with hover actions
 
-/// Row actions fade in on hover. With Full Keyboard Access on they stay visible, since a keyboard user cannot hover.
+/// Row actions fade in on hover. With Full Keyboard Access or VoiceOver on they stay visible, since neither
+/// a keyboard user nor a VoiceOver user hovers.
 struct HoverActions<Content: View>: View {
     let visible: Bool
     @ViewBuilder var content: Content
 
     var body: some View {
         HStack(spacing: Spacing.xxs) { content }
-            .opacity(visible || (!AppRuntime.isDemo && NSApp?.isFullKeyboardAccessEnabled == true) ? 1 : 0)
+            .opacity(visible || KeyboardFocus.keepsRowActionsVisible ? 1 : 0)
     }
 }
 

@@ -92,9 +92,9 @@ private struct NoteListRow: View {
                 Text(note.updated, format: .relative(presentation: .named)).font(TypeScale.caption).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
-            if hovering || KeyboardFocus.showsRing {
-                IconButton(symbol: note.pinned ? "pin.slash" : "pin", help: note.pinned ? "Unpin" : "Pin", size: 24, action: onPin)
-                IconButton(symbol: "trash", help: "Delete", size: 24, action: onDelete)
+            if hovering || KeyboardFocus.keepsRowActionsVisible {
+                IconButton(symbol: note.pinned ? "pin.slash" : "pin", help: note.pinned ? "Unpin note" : "Pin note", size: 24, action: onPin)
+                IconButton(symbol: "trash", help: "Delete note", size: 24, action: onDelete)
             }
         }
         .padding(.horizontal, Spacing.sm).padding(.vertical, 8)
@@ -104,6 +104,7 @@ private struct NoteListRow: View {
         .onTapGesture(perform: onSelect)
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
+        .accessibilityLabel(note.displayTitle)
         .accessibilityAddTraits(selected ? .isSelected : .isButton)
         .accessibilityAction { onSelect() }
     }

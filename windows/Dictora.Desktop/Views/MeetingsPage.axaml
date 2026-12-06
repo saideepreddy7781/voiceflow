@@ -7,13 +7,13 @@
     <DockPanel Margin="24,0,16,16">
       <StackPanel DockPanel.Dock="Top" Spacing="16" Margin="0,16,0,16">
         <TextBlock Text="Meetings" Classes="title"/>
-        <Button Classes="primary" HorizontalAlignment="Stretch" Command="{Binding TakeNotesCommand}" IsVisible="{Binding IsIdle}">
+        <Button Classes="primary" HorizontalAlignment="Stretch" Command="{Binding TakeNotesCommand}" IsVisible="{Binding IsIdle}" AutomationProperties.Name="Take notes">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <PathIcon Data="{StaticResource IconRecord}" Width="16" Height="16" Foreground="{DynamicResource OnPrimary}"/>
             <TextBlock Text="Take notes" Foreground="{DynamicResource OnPrimary}" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"/>
           </StackPanel>
         </Button>
-        <Button Classes="signal" HorizontalAlignment="Stretch" Command="{Binding StopCommand}" IsVisible="{Binding IsRecording}">
+        <Button Classes="signal" HorizontalAlignment="Stretch" Command="{Binding StopCommand}" IsVisible="{Binding IsRecording}" AutomationProperties.Name="Stop and write notes">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Border Classes="stopGlyph" Background="#FFFFFF" VerticalAlignment="Center"/>
             <TextBlock Text="Stop and write notes" Foreground="#FFFFFF" FontSize="13" FontWeight="Medium" VerticalAlignment="Center"/>
@@ -31,7 +31,7 @@
         <TextBlock Text="{Binding NotesFolder}" Classes="caption subtle" VerticalAlignment="Center"/>
       </StackPanel>
       <Panel>
-        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Meetings">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:MeetingListItem">
               <StackPanel Spacing="2">

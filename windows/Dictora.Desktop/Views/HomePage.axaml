@@ -22,7 +22,7 @@
       <Border Classes="notice" IsVisible="{Binding HasUpdate}">
         <Grid ColumnDefinitions="*,Auto">
           <TextBlock Classes="callout wrap" Text="{Binding UpdateNotice}" VerticalAlignment="Center"/>
-          <Button Grid.Column="1" Classes="link" Margin="12,0,0,0" Command="{Binding OpenUpdateCommand}">
+          <Button Grid.Column="1" Classes="link" Margin="12,0,0,0" Command="{Binding OpenUpdateCommand}" AutomationProperties.Name="View release">
             <StackPanel Orientation="Horizontal" Spacing="4">
               <TextBlock Text="View release" FontSize="13"/>
               <PathIcon Data="{StaticResource IconOpen}" Width="12" Height="12"/>
@@ -113,8 +113,8 @@
                               </StackPanel>
                             </StackPanel>
                             <StackPanel Grid.Column="2" Classes="rowActions" Orientation="Horizontal" VerticalAlignment="Top" Spacing="2">
-                              <Button Classes="icon" Command="{Binding CopyCommand}" ToolTip.Tip="Copy" AutomationProperties.Name="Copy"><PathIcon Data="{StaticResource IconCopy}" Width="16" Height="16"/></Button>
-                              <Button Classes="icon" Command="{Binding PasteCommand}" ToolTip.Tip="Paste" AutomationProperties.Name="Paste"><PathIcon Data="{StaticResource IconClipboardPaste}" Width="16" Height="16"/></Button>
+                              <Button Classes="icon" Command="{Binding CopyCommand}" ToolTip.Tip="Copy" AutomationProperties.Name="Copy transcript"><PathIcon Data="{StaticResource IconCopy}" Width="16" Height="16"/></Button>
+                              <Button Classes="icon" Command="{Binding PasteCommand}" ToolTip.Tip="Paste" AutomationProperties.Name="Paste transcript"><PathIcon Data="{StaticResource IconClipboardPaste}" Width="16" Height="16"/></Button>
                               <Button Classes="icon" ToolTip.Tip="More" AutomationProperties.Name="More actions">
                                 <PathIcon Data="{StaticResource IconMoreHorizontal}" Width="16" Height="16"/>
                                 <Button.Flyout>

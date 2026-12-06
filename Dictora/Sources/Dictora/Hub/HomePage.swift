@@ -147,7 +147,7 @@ private struct TranscriptRow: View {
             }
             Spacer(minLength: Spacing.xs)
             HoverActions(visible: highlighted) {
-                IconButton(symbol: "doc.on.doc", help: "Copy") { TextInserter.copyToClipboard(entry.final) }
+                IconButton(symbol: "doc.on.doc", help: "Copy transcript") { TextInserter.copyToClipboard(entry.final) }
                 IconButton(symbol: entry.flagged == true ? "flag.fill" : "flag", help: entry.flagged == true ? "Remove flag" : "Flag this transcript") {
                     model.toggleFlag(entry.id)
                 }

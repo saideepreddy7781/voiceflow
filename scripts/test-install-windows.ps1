@@ -137,6 +137,8 @@ try {
     }
 
     # 2. Reinstall with PowerShell 7 while Dictora runs, with "Start with Windows" pointing at an old copy.
+    # Fresh runners may not have a Run key at all.
+    if (-not (Test-Path -LiteralPath $runKey)) { New-Item -Path $runKey -Force | Out-Null }
     Set-ItemProperty -LiteralPath $runKey -Name Dictora -Value '"C:\Old\Dictora.exe" --background'
     $running = Start-Process -FilePath $installedExe -PassThru
     Start-Sleep -Seconds 8

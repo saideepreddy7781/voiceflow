@@ -141,7 +141,9 @@ struct SettingToggle: View {
 
     var body: some View {
         SettingRow(title: title, detail: detail) {
+            // VFSwitchStyle draws no label, so VoiceOver gets the row title here.
             Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(VFSwitchStyle())
+                .accessibilityLabel(title)
         }
     }
 }

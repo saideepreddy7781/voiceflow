@@ -67,8 +67,8 @@ private struct SnippetRow: View {
             Text(snippet.expansion).font(TypeScale.body).foregroundStyle(Palette.muted).lineLimit(3)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HoverActions(visible: hovering) {
-                IconButton(symbol: "pencil", help: "Edit", action: onEdit)
-                IconButton(symbol: "trash", help: "Delete", action: onDelete)
+                IconButton(symbol: "pencil", help: "Edit snippet", action: onEdit)
+                IconButton(symbol: "trash", help: "Delete snippet", action: onDelete)
             }
         }
         .padding(.horizontal, Spacing.md).padding(.vertical, 12)
