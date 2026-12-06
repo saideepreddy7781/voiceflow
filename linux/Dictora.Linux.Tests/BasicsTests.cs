@@ -28,8 +28,8 @@ public class BasicsTests
     [Fact]
     public void Follows_the_xdg_folders()
     {
-        Assert.Equal("/home/a/.config/dictora", Paths.ConfigFolder(Env(("HOME", "/home/a"))));
-        Assert.Equal("/cfg/dictora", Paths.ConfigFolder(Env(("XDG_CONFIG_HOME", "/cfg"), ("HOME", "/home/a"))));
+        Assert.Equal("/home/user/.config/dictora", Paths.ConfigFolder(Env(("HOME", "/home/user"))));
+        Assert.Equal("/cfg/dictora", Paths.ConfigFolder(Env(("XDG_CONFIG_HOME", "/cfg"), ("HOME", "/home/user"))));
         Assert.Equal("/run/user/1000/dictora.sock", Paths.SocketPath(Env(("XDG_RUNTIME_DIR", "/run/user/1000")), 1000));
         Assert.Equal("/tmp/dictora-1000.sock", Paths.SocketPath(Env(), 1000));
     }
