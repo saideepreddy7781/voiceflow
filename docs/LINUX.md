@@ -2,25 +2,37 @@
 
 Dictora for Linux is a background service plus one command, `dictora toggle`, that you bind to a keyboard
 shortcut. Press it, speak, press it again, and the text is typed into the app you were using. It runs on Ubuntu
-24.04 and other Debian-based distributions, on x86-64 and ARM64, under both X11 and Wayland.
+24.04 and later, Debian and other Linux distributions, on x86-64 and ARM64, under both X11 and Wayland.
 
 This is the first Linux release. It has no settings window or tray icon yet. Everything is set up from the
 terminal, and the settings Dictora shares with the other platforms live in `~/.config/dictora/settings.json`.
 
 ## Install
 
-Download `Dictora-<version>-Linux-amd64.deb` (or `arm64`) from the
-[latest release](https://github.com/saideepreddy7781/dictora/releases/latest), then:
+Open a terminal and paste:
 
 ```bash
-sudo apt install ./Dictora-<version>-Linux-amd64.deb
+curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install-linux.sh | bash
 ```
 
-`apt` installs what Dictora needs (`pulseaudio-utils`, which provides the recording tool) and the helpers it
-recommends: `libsecret-tools` (keyring), `xdotool` (typing on X11), `libnotify-bin` (status messages) and
-`wl-clipboard` (Wayland). The package changes nothing except its own files: no scripts run when it installs.
+The installer picks the x86-64 or ARM64 build, checks its SHA-256 against the release's `SHA256SUMS.txt` (and
+the GitHub build attestation when `gh` is installed and signed in), and stops without installing anything if a
+check fails. Run the same line again to update. Options go after `bash -s --`: `--version X.Y.Z`,
+`--no-service`, `--uninstall` and `--purge`.
 
-A `.tar.gz` with the same files is also published, for other distributions.
+- **Ubuntu, Debian, Mint, Pop!_OS and other systems with apt:** it installs the `.deb` with apt, which asks for
+  your password once. apt adds what Dictora needs (`pulseaudio-utils`, which provides the recording tool), and
+  the installer adds the keyring, notification and typing helpers: `libsecret-tools`, `libnotify-bin`, and
+  `xdotool` on X11 or `wl-clipboard` on Wayland. The package changes nothing except its own files: no scripts
+  run as root when it installs.
+- **Fedora, Arch, openSUSE and other glibc-based systems:** it unpacks the `.tar.gz` into `~/.local/bin` for your
+  account only, with no password. Install the recording and typing tools with your package manager, for example
+  on Fedora `sudo dnf install pulseaudio-utils libsecret libnotify wl-clipboard xdotool`. `dictora doctor` lists
+  anything still missing. Alpine and other musl-based systems are not supported.
+
+To install by hand instead, download `Dictora-<version>-Linux-amd64.deb` (or `arm64`) from the
+[latest release](https://github.com/saideepreddy7781/dictora/releases/latest) and run
+`sudo apt install ./Dictora-<version>-Linux-amd64.deb`.
 
 ## Set up
 

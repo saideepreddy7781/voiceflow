@@ -124,6 +124,10 @@ jobs:
           $p = Start-Process "dist/Dictora-$v-Windows-x64.exe" -ArgumentList '--self-test','--self-test-out','selftest.txt' -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Self-test failed with exit code $($p.ExitCode)" }
+      - name: Microsoft Defender finds nothing in either exe
+        shell: pwsh
+        run: ./scripts/scan-defender.ps1 -Path (Get-ChildItem dist/*.exe).FullName
+
       - name: Installer test (x64)
         shell: pwsh
         run: ./scripts/test-install-windows.ps1 -Exe "dist/Dictora-${{ needs.version.outputs.version }}-Windows-x64.exe" -Version '${{ needs.version.outputs.version }}' -Arch x64 -SkipNetwork

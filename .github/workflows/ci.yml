@@ -101,6 +101,32 @@ jobs:
       - name: The systemd unit is valid
         run: systemd-analyze verify /usr/lib/systemd/user/dictora.service
 
+  linux-installer:
+    # scripts/install-linux.sh against the latest published release, the way a user runs it: the apt path on
+    # Ubuntu and the no-password ~/.local path on Fedora.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install with apt, reinstall, refuse an old version, uninstall
+        run: |
+          bash scripts/install-linux.sh --no-service < /dev/null
+          dpkg -s dictora | grep -q 'install ok installed'
+          /usr/bin/dictora --help | grep -q 'Dictora for Linux'
+          bash scripts/install-linux.sh --no-service
+          if bash scripts/install-linux.sh --version 0.3.0; then echo "::error::0.3.0 was not refused"; exit 1; fi
+          bash scripts/install-linux.sh --uninstall --purge
+          if dpkg -s dictora 2>/dev/null | grep -q 'install ok installed'; then echo "::error::still installed"; exit 1; fi
+      - name: Install for one account on a distribution without apt (Fedora)
+        run: |
+          docker run --rm -v "$PWD/scripts/install-linux.sh:/i.sh:ro" fedora:41 bash -euc '
+            dnf install -y -q tar gzip findutils shadow-utils util-linux >/dev/null
+            useradd -m user
+            runuser -u user -- bash -euc "cd ~ && bash /i.sh && .local/bin/dictora --help | grep -q \"Dictora for Linux\" && grep -q \"ExecStart=/home/user/.local/bin/dictora daemon\" .config/systemd/user/dictora.service && bash /i.sh --uninstall && test ! -e .local/bin/dictora"
+          '
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 30
@@ -185,6 +211,12 @@ jobs:
           $v = (Select-Xml -Path windows/Directory.Build.props -XPath '//Version').Node.InnerText
           ./scripts/test-install-windows.ps1 -Exe "out/win-$env:ARCH/Dictora.exe" -Version $v -Arch $env:ARCH
 
+      - name: Microsoft Defender finds nothing in the exe
+        shell: pwsh
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: ./scripts/scan-defender.ps1 -Path "out/win-$env:ARCH/Dictora.exe"
+
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -209,12 +241,12 @@ jobs:
         run: ruby -c Casks/dictora.rb
 
       - name: Shell scripts pass shellcheck
-        run: shellcheck scripts/install.sh scripts/release-notes.sh scripts/update-cask.sh
+        run: shellcheck scripts/install.sh scripts/install-linux.sh scripts/release-notes.sh scripts/update-cask.sh linux/packaging/build-deb.sh linux/packaging/smoke-test.sh
 
       - name: PowerShell scripts pass PSScriptAnalyzer
         shell: pwsh
         run: |
           Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
-          $found = @(foreach ($f in 'scripts/install.ps1', 'scripts/test-install-windows.ps1') { Invoke-ScriptAnalyzer -Path $f -Severity Error, Warning })
+          $found = @(foreach ($f in 'scripts/install.ps1', 'scripts/test-install-windows.ps1', 'scripts/scan-defender.ps1') { Invoke-ScriptAnalyzer -Path $f -Severity Error, Warning })
           $found | Format-Table -AutoSize
           if ($found.Count) { throw "$($found.Count) PSScriptAnalyzer finding(s)" }

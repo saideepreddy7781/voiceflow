@@ -16,7 +16,7 @@
 
 Dictora is free and open source under the MIT license. You use your own free [Groq](https://console.groq.com/keys) API key, and there is no account to create and no server of ours in the path. It removes filler words, applies the corrections you say out loud, and matches the tone of the app you're in.
 
-Two things to know first. Dictation needs an internet connection and a Groq key, because your audio is sent to Groq for transcription. And the builds aren't notarized by Apple or code-signed for Windows. The [one-line installers](#download-and-install) check the download and skip the security prompt; a copy you download yourself needs one extra click on first launch.
+Two things to know first. Dictation needs an internet connection and a Groq key, because your audio is sent to Groq for transcription. And the builds aren't notarized by Apple or code-signed for Windows. The [one-line installers](#download-and-install) check every download before installing it and skip the "unverified app" prompt; a copy you download yourself from a browser needs one extra click on first launch.
 
 > Dictora is an independent project. It is not affiliated with, endorsed by, or connected to Wispr Flow or Wispr AI, Inc.
 
@@ -102,11 +102,19 @@ Home is a searchable history grouped by day. Insights shows words per minute, fi
 
 ### What differs by platform
 
-Windows has the features above too. Calendar titles for meetings and Settings > Export my data are macOS only. The Windows app has passed automated checks on real Windows x64 and Arm runners. Real-world testing on people's PCs is still early, so please [report what breaks](https://github.com/saideepreddy7781/dictora/issues/new/choose).
+Windows has the features above too. Calendar titles for meetings and Settings > Export my data are macOS only. Linux has dictation through a keyboard shortcut, with your dictionary, snippets and cleanup; it has no window, meeting notes or hold-to-talk yet ([docs/LINUX.md](docs/LINUX.md)). The Windows app has passed automated checks on real Windows x64 and Arm runners. Real-world testing on people's PCs is still early, so please [report what breaks](https://github.com/saideepreddy7781/dictora/issues/new/choose).
 
 ## Download and install
 
-You also need a free Groq key from [console.groq.com/keys](https://console.groq.com/keys).
+Paste one line. Each installer downloads the latest release, checks its SHA-256 against the release's `SHA256SUMS.txt` (and on macOS the app's signature) before installing, needs no Open Anyway or Run anyway click, and updates Dictora when you run it again.
+
+| System | Paste this |
+|---|---|
+| **macOS** 14 or later, in Terminal | `curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install.sh \| bash` |
+| **Windows** 10 or 11, in PowerShell | `irm https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install.ps1 \| iex` |
+| **Linux** (Ubuntu 24.04+, Debian, Fedora and others), in a terminal | `curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install-linux.sh \| bash` |
+
+Then add your free Groq key from [console.groq.com/keys](https://console.groq.com/keys). The sections below have the details, how to uninstall, and how to download the files yourself.
 
 ### macOS
 
@@ -166,30 +174,35 @@ Add `-Purge` to delete your settings, history and saved key too.
 | macOS 14 or later, Apple silicon or Intel | `Dictora-x.y.z-macOS.dmg` |
 | Windows 10 or 11, most PCs | `Dictora-x.y.z-Windows-x64.exe` |
 | Windows 11 on Arm | `Dictora-x.y.z-Windows-arm64.exe` |
+| Linux on x86-64 (most PCs) | `Dictora-x.y.z-Linux-amd64.deb` or `.tar.gz` |
+| Linux on ARM64 (Raspberry Pi 5, Arm laptops) | `Dictora-x.y.z-Linux-arm64.deb` or `.tar.gz` |
 
 A downloaded copy needs the extra click once per version. Self-signed macOS releases (0.2.0 and later) keep Microphone and Accessibility when you update, and ad hoc builds ask for them again. Each release's notes say how that build was signed.
 
 ### Linux
 
-Dictora for Linux is a background service driven by a keyboard shortcut, for Ubuntu 24.04 and other Debian-based
-distributions, on x86-64 and ARM64, under X11 and Wayland. It has no window yet. Download the `.deb` from the
-[latest release](https://github.com/saideepreddy7781/dictora/releases/latest) and run:
+Dictora for Linux is a background service driven by a keyboard shortcut, on x86-64 and ARM64, under X11 and Wayland. It has no window yet. Open a terminal and paste:
 
 ```bash
-sudo apt install ./Dictora-<version>-Linux-amd64.deb
-dictora set-key                           # your free Groq key
-systemctl --user enable --now dictora
-dictora doctor
+curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install-linux.sh | bash
 ```
 
-Then bind a keyboard shortcut to `dictora toggle`. The full guide, including how typing works on GNOME's Wayland
-session, is in [docs/LINUX.md](docs/LINUX.md).
+On Ubuntu, Debian, Mint, Pop!_OS and other systems with apt, it installs the `.deb` with apt, which asks for your password once, and adds the helpers for the keyring, notifications and typing. On Fedora, Arch and others it installs into `~/.local` for your account only, with no password. Either way it checks the SHA-256 first, and the build attestation when `gh` is installed and signed in, then turns on the background service. Run the same line again to update. Then:
+
+```bash
+dictora set-key      # paste your free Groq key
+dictora doctor       # checks the microphone, typing and the key
+```
+
+and bind a keyboard shortcut to `dictora toggle` (on Ubuntu: Settings > Keyboard > View and Customize Shortcuts > Custom Shortcuts). To remove it, end the line with `bash -s -- --uninstall`, and add `--purge` to delete your settings and saved key too.
+
+**Download it yourself.** Get the `.deb` or `.tar.gz` for your system from [Releases](https://github.com/saideepreddy7781/dictora/releases/latest) and run `sudo apt install ./Dictora-x.y.z-Linux-amd64.deb`, then `systemctl --user enable --now dictora`. Linux shows no warning for either. The full guide, including how typing works on GNOME's Wayland session, is in [docs/LINUX.md](docs/LINUX.md).
 
 ### Why does my computer warn me?
 
 Apple and Microsoft trust an app without asking you when its developer has paid for an identity they vouch for: an Apple Developer ID with notarization, or a Windows code-signing certificate. Dictora is free and open source, and the project doesn't pay for either.
 
-So the macOS app is signed with the project's own certificate. That keeps your permissions across updates and lets the installer check who built it, but Apple doesn't know the certificate, so a downloaded copy needs Open Anyway. The Windows app isn't signed at all. SmartScreen warns about programs it hasn't seen many people run, and some antivirus tools are wary of an unsigned program that watches for a hotkey and types into other windows, which is exactly what dictation needs. If your antivirus flags Dictora, please [open an issue](https://github.com/saideepreddy7781/dictora/issues/new/choose) with the name of the detection.
+So the macOS app is signed with the project's own certificate. That keeps your permissions across updates and lets the installer check who built it, but Apple doesn't know the certificate, so a downloaded copy needs Open Anyway. The Windows app isn't signed at all. SmartScreen warns about programs it hasn't seen many people run, and some antivirus tools are wary of an unsigned program that watches for a hotkey and types into other windows, which is exactly what dictation needs. Every Windows build is scanned by Microsoft Defender, with fresh signatures, before it is published, and a detection stops the release. If your antivirus flags Dictora anyway, please [open an issue](https://github.com/saideepreddy7781/dictora/issues/new/choose) with the name of the detection.
 
 You can check a download yourself. Every release has a `SHA256SUMS.txt` and a build attestation that ties each file to the GitHub Actions run that built it from this repository:
 
@@ -199,9 +212,11 @@ gh attestation verify Dictora-x.y.z-macOS.dmg -R saideepreddy7781/dictora
 codesign -d -r- /Applications/Dictora.app
 ```
 
-On Windows, compare `Get-FileHash Dictora-x.y.z-Windows-x64.exe` with `SHA256SUMS.txt`. The last macOS command should print `identifier "com.saideep.dictora" and certificate leaf = H"c5ba95cee6f634c2933e3c47cb68e5da8b511ed5"`.
+On Linux, use `sha256sum -c SHA256SUMS.txt --ignore-missing`. On Windows, compare `Get-FileHash Dictora-x.y.z-Windows-x64.exe` with `SHA256SUMS.txt`. The last macOS command should print `identifier "com.saideep.dictora" and certificate leaf = H"c5ba95cee6f634c2933e3c47cb68e5da8b511ed5"`.
 
-The installers run the checksum check for you, the signature check on macOS, and the attestation check when the `gh` command is installed and signed in. Piping a script into a shell means trusting this repository's main branch. To read it first, open [scripts/install.sh](scripts/install.sh) or [scripts/install.ps1](scripts/install.ps1), or download the file and run it from disk.
+The installers run the checksum check for you, the signature check on macOS, and the attestation check when the `gh` command is installed and signed in. Piping a script into a shell means trusting this repository's main branch. To read it first, open [scripts/install.sh](scripts/install.sh), [scripts/install.ps1](scripts/install.ps1) or [scripts/install-linux.sh](scripts/install-linux.sh), or download the file and run it from disk.
+
+Linux packages aren't GPG-signed and don't come from an apt repository yet, so the checksum and the attestation are how you know the file came from this repository. The package runs no scripts as root when it installs.
 
 ## Languages
 

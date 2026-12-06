@@ -8,6 +8,19 @@ All notable changes to Dictora (called VoiceFlow before 0.4.0) are recorded here
 
 ### Added
 
+- A one-line installer for Linux, `scripts/install-linux.sh`. It installs the `.deb` with apt on Ubuntu, Debian
+  and their relatives, or into `~/.local` with no password on Fedora, Arch and other distributions, after checking
+  the SHA-256 and, when `gh` is signed in, the build attestation. CI runs it against the published release.
+
+### Security
+
+- Every Windows build is scanned by Microsoft Defender with fresh signatures in CI and before a release is
+  published. A detection stops the release.
+
+## [0.4.0] - 2026-12-06
+
+### Added
+
 - **Dictora for Linux** (Ubuntu 24.04 and later, X11 and Wayland, amd64 and arm64). A `.deb` and a `.tar.gz`
   install a background service and a `dictora` command. Bind `dictora toggle` to a keyboard shortcut to start
   and stop dictation; the text is typed into the focused app. The Groq key is stored in the desktop keyring,
@@ -138,6 +151,8 @@ The first public release of VoiceFlow, for macOS 14 or later and Windows 10 and 
 - VoiceFlow never reads or types into password fields or password managers.
 - Pasted text is kept out of clipboard history and cross-device clipboards, and your clipboard is restored.
 
-[Unreleased]: https://github.com/saideepreddy7781/voiceflow/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/saideepreddy7781/voiceflow/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/saideepreddy7781/voiceflow/releases/tag/v0.1.0
+[Unreleased]: https://github.com/saideepreddy7781/dictora/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/saideepreddy7781/dictora/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/saideepreddy7781/dictora/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/saideepreddy7781/dictora/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/saideepreddy7781/dictora/releases/tag/v0.1.0
