@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dictora
+GenericName=Voice dictation
+Comment=Press a shortcut, speak, and the text is typed for you
+Exec=dictora toggle
+Icon=audio-input-microphone
+Terminal=false
+Categories=Utility;Accessibility;
+Keywords=dictation;voice;speech;typing;

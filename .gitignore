@@ -39,3 +39,7 @@ selftest.txt
 *.keychain
 *.keychain-db
 voiceflow-signing.*
+
+# Linux app build output
+linux/**/bin/
+linux/**/obj/

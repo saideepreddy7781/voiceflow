@@ -1,0 +1,17 @@
+[Unit]
+Description=Dictora voice dictation
+Documentation=https://github.com/saideepreddy7781/dictora
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/dictora daemon
+Restart=on-failure
+RestartSec=2
+# Settings that work in a per-user service. The service only records the microphone, types text and talks to Groq.
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=graphical-session.target
