@@ -2,13 +2,13 @@
 
 <h1 align="center">Dictora</h1>
 
-<p align="center">Hold a key, speak, let go. Clean text appears where your cursor is, on macOS and Windows.</p>
+<p align="center">Hold a key, speak, let go. Clean text appears where your cursor is, on macOS, Windows and Linux.</p>
 
 <p align="center">
   <a href="https://github.com/saideepreddy7781/dictora/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/saideepreddy7781/dictora"></a>
   <a href="https://github.com/saideepreddy7781/dictora/actions/workflows/ci.yml"><img alt="Build status" src="https://github.com/saideepreddy7781/dictora/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/saideepreddy7781/dictora"></a>
-  <img alt="Platforms: macOS 14 or later, Windows 10 and 11" src="https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Windows%2010%2F11-lightgrey">
+  <img alt="Platforms: macOS 14 or later, Windows 10 and 11, Ubuntu and other Debian-based Linux" src="https://img.shields.io/badge/platforms-macOS%2014%2B%20%7C%20Windows%2010%2F11%20%7C%20Ubuntu-lightgrey">
   <a href="https://github.com/saideepreddy7781/dictora/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/saideepreddy7781/dictora"></a>
 </p>
 
@@ -168,6 +168,22 @@ Add `-Purge` to delete your settings, history and saved key too.
 | Windows 11 on Arm | `Dictora-x.y.z-Windows-arm64.exe` |
 
 A downloaded copy needs the extra click once per version. Self-signed macOS releases (0.2.0 and later) keep Microphone and Accessibility when you update, and ad hoc builds ask for them again. Each release's notes say how that build was signed.
+
+### Linux
+
+Dictora for Linux is a background service driven by a keyboard shortcut, for Ubuntu 24.04 and other Debian-based
+distributions, on x86-64 and ARM64, under X11 and Wayland. It has no window yet. Download the `.deb` from the
+[latest release](https://github.com/saideepreddy7781/dictora/releases/latest) and run:
+
+```bash
+sudo apt install ./Dictora-<version>-Linux-amd64.deb
+dictora set-key                           # your free Groq key
+systemctl --user enable --now dictora
+dictora doctor
+```
+
+Then bind a keyboard shortcut to `dictora toggle`. The full guide, including how typing works on GNOME's Wayland
+session, is in [docs/LINUX.md](docs/LINUX.md).
 
 ### Why does my computer warn me?
 

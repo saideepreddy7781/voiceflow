@@ -76,6 +76,31 @@ jobs:
             if [ -e "$left" ]; then echo "::error::temporary folder left behind: $left"; exit 1; fi
           done
 
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 8.0.x
+      - name: Unit tests
+        run: dotnet test linux/Dictora.Linux.Tests -c Release
+      - name: Build the package and install it the way a user would
+        run: |
+          v="$(grep -oPm1 '(?<=<Version>)[^<]+' linux/Directory.Build.props)"
+          dotnet publish linux/Dictora.Linux -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o out/linux-x64
+          mkdir -p dist
+          linux/packaging/build-deb.sh "$v" amd64 out/linux-x64/dictora dist
+          sudo apt-get update
+          sudo apt-get install -y "./dist/Dictora-$v-Linux-amd64.deb"
+          linux/packaging/smoke-test.sh /usr/bin/dictora
+          dpkg --verify dictora
+      - name: The systemd unit is valid
+        run: systemd-analyze verify /usr/lib/systemd/user/dictora.service
+
   windows:
     runs-on: windows-latest
     timeout-minutes: 30

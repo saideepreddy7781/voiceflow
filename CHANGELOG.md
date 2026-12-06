@@ -1,10 +1,17 @@
 # Changelog
 
-All notable changes to VoiceFlow are recorded here. The format follows
+All notable changes to Dictora (called VoiceFlow before 0.4.0) are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- **Dictora for Linux** (Ubuntu 24.04 and later, X11 and Wayland, amd64 and arm64). A `.deb` and a `.tar.gz`
+  install a background service and a `dictora` command. Bind `dictora toggle` to a keyboard shortcut to start
+  and stop dictation; the text is typed into the focused app. The Groq key is stored in the desktop keyring,
+  and `dictora doctor` checks every requirement. Setup is in `docs/LINUX.md`.
 
 ### Changed
 

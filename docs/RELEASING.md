@@ -83,11 +83,11 @@ They read these release assets, so don't rename them:
 |---|---|
 | `Dictora-X.Y.Z-macOS.dmg` | install.sh |
 | `Dictora-X.Y.Z-Windows-x64.exe`, `Dictora-X.Y.Z-Windows-arm64.exe` | install.ps1 |
-| `SHA256SUMS.txt` | both |
+| `Dictora-X.Y.Z-Linux-amd64.deb`, `-arm64.deb`, `-amd64.tar.gz`, `-arm64.tar.gz` | docs/LINUX.md and README links |
+| `SHA256SUMS.txt` | all installers |
 | `designated-requirement.txt` (from 0.3.0) | install.sh, which refuses a release whose file disagrees with its pin |
 
-install.sh installs 0.2.0 and later. 0.1.0 was ad hoc signed, so it says so and stops. install.ps1 installs
-0.1.0 and later.
+install.sh and install.ps1 install 0.4.0 and later, the first release under the Dictora name.
 
 **If the signing certificate ever changes**, update `CERT_LEAF` in `scripts/install.sh` in the same pull request
 as the release that uses the new certificate. The release workflow fails until you do. Users of the old

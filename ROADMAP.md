@@ -27,7 +27,9 @@ pull request.
 ## Later
 
 - Moving the prompts into shared files that both apps embed, in place of the parity check.
-- Linux, which is not started. The design notes are in [docs/CROSS-PLATFORM.md](docs/CROSS-PLATFORM.md).
+- Linux, part two. 0.4.0 ships a background service and a `dictora` command for Ubuntu 24.04 and later
+  ([docs/LINUX.md](docs/LINUX.md)). Still to come: a settings window and tray icon, hold-to-talk, meeting
+  notes, and a signed apt repository so updates arrive through `apt upgrade`.
 - Windows code signing through a free program for open-source projects, so SmartScreen warns less often.
 
 ## Decisions that are settled

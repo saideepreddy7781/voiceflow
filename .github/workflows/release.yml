@@ -39,8 +39,9 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
           mac="$(python3 -c 'import plistlib; print(plistlib.load(open("Dictora/Support/Info.plist","rb"))["CFBundleShortVersionString"])')"
           win="$(grep -oPm1 '(?<=<Version>)[^<]+' windows/Directory.Build.props)"
-          echo "tag=$tag macOS=$mac Windows=$win"
-          [ "$tag" = "$mac" ] && [ "$tag" = "$win" ] || { echo "Version mismatch"; exit 1; }
+          lin="$(grep -oPm1 '(?<=<Version>)[^<]+' linux/Directory.Build.props)"
+          echo "tag=$tag macOS=$mac Windows=$win Linux=$lin"
+          [ "$tag" = "$mac" ] && [ "$tag" = "$win" ] && [ "$tag" = "$lin" ] || { echo "Version mismatch"; exit 1; }
           test -f "docs/releases/v$tag.md" || { echo "Missing docs/releases/v$tag.md"; exit 1; }
           echo "version=$tag" >> "$GITHUB_OUTPUT"
 
@@ -132,6 +133,46 @@ jobs:
           path: dist/*.exe
           if-no-files-found: error
 
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 8.0.x
+      - name: Unit tests
+        run: |
+          dotnet test windows/Dictora.Core.Tests -c Release
+          dotnet test linux/Dictora.Linux.Tests -c Release
+      # Self-contained single file, so there is nothing to install besides the package itself.
+      - name: Publish and package (amd64 and arm64)
+        run: |
+          v='${{ needs.version.outputs.version }}'
+          mkdir -p dist
+          for pair in "x64 amd64" "arm64 arm64"; do
+            set -- $pair
+            dotnet publish linux/Dictora.Linux -c Release -r "linux-$1" --self-contained true -p:PublishSingleFile=true -o "out/linux-$1"
+            linux/packaging/build-deb.sh "$v" "$2" "out/linux-$1/dictora" dist
+          done
+          ls -l dist
+      - name: Install the amd64 package and run it
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y "./dist/Dictora-${{ needs.version.outputs.version }}-Linux-amd64.deb"
+          linux/packaging/smoke-test.sh /usr/bin/dictora
+          dpkg --verify dictora
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+          if-no-files-found: error
+
   windows-arm64-test:
     needs: [version, windows]
     runs-on: windows-11-arm
@@ -156,7 +197,7 @@ jobs:
         run: ./scripts/test-install-windows.ps1 -Exe "dist/Dictora-${{ needs.version.outputs.version }}-Windows-arm64.exe" -Version '${{ needs.version.outputs.version }}' -Arch arm64 -SkipNetwork
 
   publish:
-    needs: [version, macos, windows, windows-arm64-test]
+    needs: [version, macos, windows, windows-arm64-test, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -181,6 +222,8 @@ jobs:
           subject-path: |
             dist/*.dmg
             dist/*.exe
+            dist/*.deb
+            dist/*.tar.gz
             dist/designated-requirement.txt
       - name: Publish the release
         env:

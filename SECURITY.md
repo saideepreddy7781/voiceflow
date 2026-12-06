@@ -26,10 +26,16 @@ services, and issues that need an attacker who already controls your user accoun
 Every release has a `SHA256SUMS.txt` and a build attestation from GitHub Actions:
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt --ignore-missing
+shasum -a 256 -c SHA256SUMS.txt --ignore-missing      # macOS
+sha256sum -c SHA256SUMS.txt --ignore-missing          # Linux
 gh attestation verify Dictora-x.y.z-macOS.dmg -R saideepreddy7781/dictora
+gh attestation verify Dictora-x.y.z-Linux-amd64.deb -R saideepreddy7781/dictora
 ```
+
+On Windows, `Get-FileHash Dictora-x.y.z-Windows-x64.exe` prints the SHA-256 to compare with the file.
 
 macOS builds are signed with the project's self-signed certificate, or ad hoc if it isn't configured, and
 each release's notes say which. They are not notarized by Apple, because the project has no paid Apple
-account, so Gatekeeper asks you to approve the first launch. Windows builds are not code-signed.
+account, so Gatekeeper asks you to approve the first launch. Windows builds are not code-signed. Linux
+packages are not signed with a GPG key and do not come from an apt repository; check the SHA-256 and the
+attestation before `sudo apt install ./Dictora-*.deb`. The package has no install scripts that run as root.
