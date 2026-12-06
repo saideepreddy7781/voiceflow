@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install.sh | bash
 #
-# Pass options after `bash -s --`, for example `... | bash -s -- --version 0.2.0`:
+# Pass options after `bash -s --`, for example `... | bash -s -- --version 0.4.0`:
 #   --version X.Y.Z   install that release instead of the latest one (or set DICTORA_VERSION)
 #   --dir PATH        put Dictora.app in PATH instead of /Applications (or ~/Applications)
 #   --no-launch       don't open Dictora afterwards (or set DICTORA_NO_LAUNCH=1)
@@ -26,12 +26,12 @@ set -euo pipefail
 
 REPO="saideepreddy7781/dictora"
 BUNDLE_ID="com.saideep.dictora"
-# SHA-1 of the project's self-signed certificate. Every self-signed release (0.2.0 and later) uses it.
+# SHA-1 of the project's self-signed certificate. Every self-signed release (0.4.0 and later; earlier releases were called VoiceFlow) uses it.
 # If the certificate ever changes, this line changes in the same commit as the release that uses it.
 CERT_LEAF="c5ba95cee6f634c2933e3c47cb68e5da8b511ed5"
 EXPECTED_REQUIREMENT="identifier \"$BUNDLE_ID\" and certificate leaf = H\"$CERT_LEAF\""
 # 0.1.0 was ad hoc signed, so there is no certificate to check it against.
-MIN_VERSION="0.2.0"
+MIN_VERSION="0.4.0"
 
 WORK=""          # temporary folder, removed on exit
 MOUNT=""         # DMG mount point while attached
@@ -214,7 +214,7 @@ install_dictora() {
   if [ -z "$version" ]; then version="$(latest_version)"; fi
   version="${version#v}"
   valid_version "$version" || die "\"$version\" isn't a version number like 0.2.0."
-  version_at_least "$version" "$MIN_VERSION" || die "Dictora $version was ad hoc signed, so this installer can't check who built it. Install $MIN_VERSION or later, or download $version from https://github.com/$REPO/releases/tag/v$version"
+  version_at_least "$version" "$MIN_VERSION" || die "Dictora $version is not a Dictora release this installer can check (0.3.0 and earlier were called VoiceFlow and ad hoc or differently signed). Install $MIN_VERSION or later, or download $version from https://github.com/$REPO/releases/tag/v$version"
 
   say "Installing Dictora $version"
   base="https://github.com/$REPO/releases/download/v$version"

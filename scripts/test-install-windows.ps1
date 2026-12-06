@@ -194,23 +194,31 @@ try {
         Assert-True (-not (Test-Path -LiteralPath $installDir)) 'install folder still exists'
     }
 
+    $published = '0.4.0'   # the first release named Dictora; older ones hold VoiceFlow files
+    $publishedExists = $false
     if (-not $SkipNetwork) {
+        try {
+            $null = Invoke-WebRequest -UseBasicParsing -Method Head -Uri "https://github.com/saideepreddy7781/dictora/releases/download/v$published/SHA256SUMS.txt"
+            $publishedExists = $true
+        } catch { Write-Result -Status 'INFO' -Name 'published release' -Detail "v$published is not published yet, so the network checks are skipped" }
+    }
+    if ($publishedExists) {
         # 6. What a real download looks like. Invoke-WebRequest saving a file: does it add a Zone.Identifier?
         foreach ($shell in @($windowsPowerShell, $pwsh)) {
             $file = Join-Path $work ('motw-' + [Guid]::NewGuid().ToString('N') + '.txt')
-            & $shell -NoProfile -Command "`$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/saideepreddy7781/dictora/releases/download/v0.2.0/SHA256SUMS.txt' -OutFile '$file'"
+            & $shell -NoProfile -Command "`$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/saideepreddy7781/dictora/releases/download/v$published/SHA256SUMS.txt' -OutFile '$file'"
             Write-Result -Status 'INFO' -Name "Invoke-WebRequest -OutFile in $(Split-Path $shell -Leaf)" -Detail $(if (Test-Mark $file) { 'adds a Zone.Identifier' } else { 'adds no Zone.Identifier' })
         }
 
-        # 7. The published 0.2.0 release, run the way the README says (irm | iex), with Windows PowerShell 5.1.
+        # 7. The published $published release, run the way the README says (irm | iex), with Windows PowerShell 5.1.
         $log = Join-Path $work 'network.log'
-        $text = "`$env:DICTORA_NO_LAUNCH = '1'; `$env:DICTORA_VERSION = '0.2.0'; Get-Content -Raw -LiteralPath '$installer' | Invoke-Expression"
+        $text = "`$env:DICTORA_NO_LAUNCH = '1'; `$env:DICTORA_VERSION = $published; Get-Content -Raw -LiteralPath '$installer' | Invoke-Expression"
         & $windowsPowerShell -NoProfile -ExecutionPolicy Bypass -Command $text *> $log
         $code = $LASTEXITCODE
         Show-Log $log
-        Test-Check 'published 0.2.0 installs through Invoke-Expression' {
+        Test-Check 'published $published installs through Invoke-Expression' {
             Assert-True ($code -eq 0) "exit code $code"
-            Assert-True ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq '0.2.0') 'wrong version registered'
+            Assert-True ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq $published) 'wrong version registered'
             Assert-True (-not (Test-Mark $installedExe)) 'Zone.Identifier present'
         }
         $code = Invoke-Installer $windowsPowerShell @('-Uninstall')

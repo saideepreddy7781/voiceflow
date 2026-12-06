@@ -54,7 +54,7 @@ function Invoke-DictoraSetup {
 
     $Repo = 'saideepreddy7781/dictora'
     $Publisher = 'Saideep Reddy'
-    $MinVersion = [version]'0.1.0'
+    $MinVersion = [version]'0.4.0'
     $UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Dictora'
     $RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
     $SelfText = $MyInvocation.MyCommand.ScriptBlock.ToString()

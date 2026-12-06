@@ -40,7 +40,7 @@ jobs:
           lipo -archs build/Dictora.app/Contents/MacOS/Dictora
 
   macos-installer:
-    # scripts/install.sh against the published 0.2.0 release, the way a user runs it.
+    # scripts/install.sh against the first Dictora release (0.4.0), the way a user runs it. Skipped until it exists.
     runs-on: macos-latest
     timeout-minutes: 15
     permissions:
@@ -55,17 +55,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if ! gh release view v0.4.0 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::v0.4.0 is not published yet, so the installer check is skipped."
+            exit 0
+          fi
           dir="$RUNNER_TEMP/Applications"
           app="$dir/Dictora.app"
-          bash -s -- --version 0.2.0 --dir "$dir" --no-launch < scripts/install.sh
+          bash -s -- --version 0.4.0 --dir "$dir" --no-launch < scripts/install.sh
           if xattr -p com.apple.quarantine "$app" >/dev/null 2>&1; then echo "::error::quarantine flag present"; exit 1; fi
           xattr -l "$app"
           codesign -d -r- "$app"
           spctl -a -vv "$app" || echo "spctl rejects it, as expected for a build that isn't notarized"
-          again="$(bash scripts/install.sh --version 0.2.0 --dir "$dir" --no-launch)"
+          again="$(bash scripts/install.sh --version 0.4.0 --dir "$dir" --no-launch)"
           echo "$again"
-          case "$again" in *"Reinstalled Dictora 0.2.0"*) ;; *) echo "::error::reinstall not reported"; exit 1 ;; esac
-          if bash scripts/install.sh --version 0.1.0 --dir "$dir" --no-launch; then echo "::error::0.1.0 was not refused"; exit 1; fi
+          case "$again" in *"Reinstalled Dictora 0.4.0"*) ;; *) echo "::error::reinstall not reported"; exit 1 ;; esac
+          if bash scripts/install.sh --version 0.3.0 --dir "$dir" --no-launch; then echo "::error::0.3.0 was not refused"; exit 1; fi
           bash scripts/install.sh --uninstall --dir "$dir"
           test ! -e "$app"
           for left in "${TMPDIR:-/tmp}"/dictora-install.*; do
