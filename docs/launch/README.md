@@ -12,6 +12,6 @@ true when you post it.
 | [show-hn.md](show-hn.md) | Show HN post |
 | [reddit.md](reddit.md) | r/opensource, r/macapps and r/SideProject posts |
 | [product-hunt.md](product-hunt.md) | Tagline and description |
-| [awesome-lists.md](awesome-lists.md) | List targets, their rules, and which ones VoiceFlow qualifies for today |
+| [awesome-lists.md](awesome-lists.md) | List targets, their rules, and which ones Dictora qualifies for today |
 | [comparison-sources.md](comparison-sources.md) | Sources and dates for every statement about another product |
 | [first-100-stars.md](first-100-stars.md) | Checklist |

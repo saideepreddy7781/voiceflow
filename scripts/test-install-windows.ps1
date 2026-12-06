@@ -1,7 +1,7 @@
 # CI test for scripts/install.ps1 on a real Windows machine. It installs into the current user's profile, so run
 # it on a CI runner, not on your own PC.
 #
-#   pwsh scripts/test-install-windows.ps1 -Exe out\win-x64\VoiceFlow.exe -Version 0.3.0 -Arch x64
+#   pwsh scripts/test-install-windows.ps1 -Exe out\win-x64\Dictora.exe -Version 0.3.0 -Arch x64
 #
 # The exe is published as a fake release in a temporary folder and installed with -Source, first with Windows
 # PowerShell 5.1 and then with PowerShell 7. Unless -SkipNetwork is given, it also installs the published
@@ -21,12 +21,12 @@ $Exe = (Resolve-Path -LiteralPath $Exe).Path
 $work = Join-Path ([IO.Path]::GetTempPath()) ('vf-installer-test-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
 
-$installDir = Join-Path $env:LOCALAPPDATA 'Programs\VoiceFlow'
-$installedExe = Join-Path $installDir 'VoiceFlow.exe'
-$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'VoiceFlow.lnk'
-$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VoiceFlow'
+$installDir = Join-Path $env:LOCALAPPDATA 'Programs\Dictora'
+$installedExe = Join-Path $installDir 'Dictora.exe'
+$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Dictora.lnk'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Dictora'
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-$dataDir = Join-Path $env:APPDATA 'VoiceFlow'
+$dataDir = Join-Path $env:APPDATA 'Dictora'
 $windowsPowerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $pwsh = (Get-Process -Id $PID).Path
 $script:failures = 0
@@ -67,10 +67,10 @@ function Test-Mark([string]$Path) { [bool](Get-Item -LiteralPath $Path -Stream '
 function Build-FakeRelease([string]$Name, [byte[]]$Bytes, [string]$SumsFrom = '') {
     $dir = Join-Path $work $Name
     New-Item -ItemType Directory -Path $dir | Out-Null
-    $file = Join-Path $dir "VoiceFlow-$Version-Windows-$Arch.exe"
+    $file = Join-Path $dir "Dictora-$Version-Windows-$Arch.exe"
     [IO.File]::WriteAllBytes($file, $Bytes)
     if ($SumsFrom) { Copy-Item -LiteralPath (Join-Path $SumsFrom 'SHA256SUMS.txt') -Destination $dir }
-    else { "$(Get-Sha256 $file)  VoiceFlow-$Version-Windows-$Arch.exe" | Set-Content -LiteralPath (Join-Path $dir 'SHA256SUMS.txt') -Encoding ascii }
+    else { "$(Get-Sha256 $file)  Dictora-$Version-Windows-$Arch.exe" | Set-Content -LiteralPath (Join-Path $dir 'SHA256SUMS.txt') -Encoding ascii }
     return $dir
 }
 
@@ -86,7 +86,7 @@ function Assert-Installed([string]$ExpectedHash, [string]$ExpectedVersion) {
     }
     Test-Check 'Installed apps entry' {
         $k = Get-ItemProperty -LiteralPath $uninstallKey
-        Assert-True ($k.DisplayName -eq 'VoiceFlow') "DisplayName $($k.DisplayName)"
+        Assert-True ($k.DisplayName -eq 'Dictora') "DisplayName $($k.DisplayName)"
         Assert-True ($k.DisplayVersion -eq $ExpectedVersion) "DisplayVersion $($k.DisplayVersion)"
         Assert-True ($k.Publisher -eq 'Saideep Reddy') "Publisher $($k.Publisher)"
         Assert-True ($k.DisplayIcon -eq "$installedExe,0") "DisplayIcon $($k.DisplayIcon)"
@@ -108,9 +108,9 @@ try {
 
     Test-Check 'exe version information' {
         $info = (Get-Item -LiteralPath $Exe).VersionInfo
-        Assert-True ($info.ProductName -eq 'VoiceFlow') "ProductName '$($info.ProductName)'"
+        Assert-True ($info.ProductName -eq 'Dictora') "ProductName '$($info.ProductName)'"
         Assert-True ($info.CompanyName -eq 'Saideep Reddy') "CompanyName '$($info.CompanyName)'"
-        Assert-True ($info.FileDescription -eq 'VoiceFlow') "FileDescription '$($info.FileDescription)'"
+        Assert-True ($info.FileDescription -eq 'Dictora') "FileDescription '$($info.FileDescription)'"
         Assert-True ($info.LegalCopyright -like 'Copyright*Saideep Reddy') "LegalCopyright '$($info.LegalCopyright)'"
         Assert-True ($info.ProductVersion -like "$Version*") "ProductVersion '$($info.ProductVersion)'"
         "$($info.ProductName) $($info.ProductVersion), $($info.CompanyName), $([Math]::Round($good.Length / 1MB, 1)) MB"
@@ -119,8 +119,8 @@ try {
     # A browser download carries a Mark of the Web. Give the fake release one, so the test covers the path where
     # the installer finds it and removes it after the checksum matches.
     $release = Build-FakeRelease 'release' $good
-    Set-Content -LiteralPath (Join-Path $release "VoiceFlow-$Version-Windows-$Arch.exe") -Stream 'Zone.Identifier' -Value "[ZoneTransfer]`r`nZoneId=3"
-    Test-Check 'fake release exe carries a Mark of the Web' { Assert-True (Test-Mark (Join-Path $release "VoiceFlow-$Version-Windows-$Arch.exe")) 'could not add Zone.Identifier' }
+    Set-Content -LiteralPath (Join-Path $release "Dictora-$Version-Windows-$Arch.exe") -Stream 'Zone.Identifier' -Value "[ZoneTransfer]`r`nZoneId=3"
+    Test-Check 'fake release exe carries a Mark of the Web' { Assert-True (Test-Mark (Join-Path $release "Dictora-$Version-Windows-$Arch.exe")) 'could not add Zone.Identifier' }
 
     New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
     Set-Content -LiteralPath (Join-Path $dataDir 'installer-test.txt') -Value 'user data'
@@ -136,8 +136,10 @@ try {
         Assert-True ($p.ExitCode -eq 0) "exit code $($p.ExitCode)"
     }
 
-    # 2. Reinstall with PowerShell 7 while VoiceFlow runs, with "Start with Windows" pointing at an old copy.
-    Set-ItemProperty -LiteralPath $runKey -Name VoiceFlow -Value '"C:\Old\VoiceFlow.exe" --background'
+    # 2. Reinstall with PowerShell 7 while Dictora runs, with "Start with Windows" pointing at an old copy.
+    # Fresh runners may not have a Run key at all.
+    if (-not (Test-Path -LiteralPath $runKey)) { New-Item -Path $runKey -Force | Out-Null }
+    Set-ItemProperty -LiteralPath $runKey -Name Dictora -Value '"C:\Old\Dictora.exe" --background'
     $running = Start-Process -FilePath $installedExe -PassThru
     Start-Sleep -Seconds 8
     $wasRunning = -not $running.HasExited
@@ -146,14 +148,14 @@ try {
     if ($wasRunning) {
         Test-Check 'running copy was closed before replacing' { Assert-True $running.HasExited 'the old process is still running' }
     } else {
-        Write-Result -Status 'INFO' -Name 'running copy' -Detail "VoiceFlow exited by itself on this runner (code $($running.ExitCode)), so closing it was not tested"
+        Write-Result -Status 'INFO' -Name 'running copy' -Detail "Dictora exited by itself on this runner (code $($running.ExitCode)), so closing it was not tested"
     }
     Test-Check 'Start with Windows now points at the installed exe' {
-        $value = (Get-ItemProperty -LiteralPath $runKey -Name VoiceFlow).VoiceFlow
+        $value = (Get-ItemProperty -LiteralPath $runKey -Name Dictora).Dictora
         Assert-True ($value -eq "`"$installedExe`" --background") "Run value is $value"
     }
     Assert-Installed $goodHash $Version
-    Get-Process -Name VoiceFlow -ErrorAction SilentlyContinue | Stop-Process -Force
+    Get-Process -Name Dictora -ErrorAction SilentlyContinue | Stop-Process -Force
 
     # 3. A changed byte must be refused and leave the installed copy alone.
     $bad = [byte[]]$good.Clone()
@@ -180,7 +182,7 @@ try {
         Assert-True (-not (Test-Path -LiteralPath $installDir)) "$installDir still exists"
         Assert-True (-not (Test-Path -LiteralPath $shortcut)) 'shortcut still exists'
         Assert-True (-not (Test-Path -LiteralPath $uninstallKey)) 'uninstall key still exists'
-        Assert-True (-not (Get-ItemProperty -LiteralPath $runKey -Name VoiceFlow -ErrorAction SilentlyContinue)) 'Run value still exists'
+        Assert-True (-not (Get-ItemProperty -LiteralPath $runKey -Name Dictora -ErrorAction SilentlyContinue)) 'Run value still exists'
     }
     Test-Check 'uninstall kept user data' { Assert-True (Test-Path -LiteralPath (Join-Path $dataDir 'installer-test.txt')) 'data folder was removed' }
 
@@ -194,30 +196,38 @@ try {
         Assert-True (-not (Test-Path -LiteralPath $installDir)) 'install folder still exists'
     }
 
+    $published = '0.4.0'   # the first release named Dictora; older ones hold VoiceFlow files
+    $publishedExists = $false
     if (-not $SkipNetwork) {
+        try {
+            $null = Invoke-WebRequest -UseBasicParsing -Method Head -Uri "https://github.com/saideepreddy7781/dictora/releases/download/v$published/SHA256SUMS.txt"
+            $publishedExists = $true
+        } catch { Write-Result -Status 'INFO' -Name 'published release' -Detail "v$published is not published yet, so the network checks are skipped" }
+    }
+    if ($publishedExists) {
         # 6. What a real download looks like. Invoke-WebRequest saving a file: does it add a Zone.Identifier?
         foreach ($shell in @($windowsPowerShell, $pwsh)) {
             $file = Join-Path $work ('motw-' + [Guid]::NewGuid().ToString('N') + '.txt')
-            & $shell -NoProfile -Command "`$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/saideepreddy7781/voiceflow/releases/download/v0.2.0/SHA256SUMS.txt' -OutFile '$file'"
+            & $shell -NoProfile -Command "`$ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/saideepreddy7781/dictora/releases/download/v$published/SHA256SUMS.txt' -OutFile '$file'"
             Write-Result -Status 'INFO' -Name "Invoke-WebRequest -OutFile in $(Split-Path $shell -Leaf)" -Detail $(if (Test-Mark $file) { 'adds a Zone.Identifier' } else { 'adds no Zone.Identifier' })
         }
 
-        # 7. The published 0.2.0 release, run the way the README says (irm | iex), with Windows PowerShell 5.1.
+        # 7. The published $published release, run the way the README says (irm | iex), with Windows PowerShell 5.1.
         $log = Join-Path $work 'network.log'
-        $text = "`$env:VOICEFLOW_NO_LAUNCH = '1'; `$env:VOICEFLOW_VERSION = '0.2.0'; Get-Content -Raw -LiteralPath '$installer' | Invoke-Expression"
+        $text = "`$env:DICTORA_NO_LAUNCH = '1'; `$env:DICTORA_VERSION = $published; Get-Content -Raw -LiteralPath '$installer' | Invoke-Expression"
         & $windowsPowerShell -NoProfile -ExecutionPolicy Bypass -Command $text *> $log
         $code = $LASTEXITCODE
         Show-Log $log
-        Test-Check 'published 0.2.0 installs through Invoke-Expression' {
+        Test-Check 'published $published installs through Invoke-Expression' {
             Assert-True ($code -eq 0) "exit code $code"
-            Assert-True ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq '0.2.0') 'wrong version registered'
+            Assert-True ((Get-ItemProperty -LiteralPath $uninstallKey).DisplayVersion -eq $published) 'wrong version registered'
             Assert-True (-not (Test-Mark $installedExe)) 'Zone.Identifier present'
         }
         $code = Invoke-Installer $windowsPowerShell @('-Uninstall')
         Test-Check 'uninstall the published release' { Assert-True ($code -eq 0 -and -not (Test-Path -LiteralPath $installDir)) "exit code $code" }
     }
 } finally {
-    Get-Process -Name VoiceFlow -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Get-Process -Name Dictora -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 }
 

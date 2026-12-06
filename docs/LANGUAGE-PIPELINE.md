@@ -1,6 +1,6 @@
 # Language and meeting pipeline
 
-How VoiceFlow turns speech in English, Telugu, Hindi and mixed languages into text on Groq's free tier. This is
+How Dictora turns speech in English, Telugu, Hindi and mixed languages into text on Groq's free tier. This is
 the reference for porting: every constant here is in the Swift source named beside it, and the Windows app must
 match them. Measurements are dated. "Meetings" below means 14 real meetings used to tune the rules, counted in
 aggregate only.

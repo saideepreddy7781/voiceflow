@@ -1,28 +1,28 @@
-# Installs, updates or removes VoiceFlow on Windows for the current user. No administrator rights needed.
+# Installs, updates or removes Dictora on Windows for the current user. No administrator rights needed.
 #
-#   irm https://raw.githubusercontent.com/saideepreddy7781/voiceflow/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install.ps1 | iex
 #
 # With options, run it as a script block:
-#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/saideepreddy7781/voiceflow/main/scripts/install.ps1))) -Version 0.2.0
-#   ... -Uninstall            remove VoiceFlow, keep settings and history
+#   & ([scriptblock]::Create((irm https://raw.githubusercontent.com/saideepreddy7781/dictora/main/scripts/install.ps1))) -Version 0.2.0
+#   ... -Uninstall            remove Dictora, keep settings and history
 #   ... -Uninstall -Purge     also delete settings, history, logs and the saved Groq key (asks first unless -Yes)
-#   ... -NoLaunch             don't start VoiceFlow afterwards
+#   ... -NoLaunch             don't start Dictora afterwards
 #   ... -Arch arm64           pick the download yourself instead of detecting it
-# Or set $env:VOICEFLOW_VERSION before `irm ... | iex`.
+# Or set $env:DICTORA_VERSION before `irm ... | iex`.
 #
-# It installs to %LOCALAPPDATA%\Programs\VoiceFlow, adds a Start menu shortcut and an entry in
+# It installs to %LOCALAPPDATA%\Programs\Dictora, adds a Start menu shortcut and an entry in
 # Settings > Apps > Installed apps, and checks the download against the release's SHA256SUMS.txt before
 # anything is replaced. When the gh command is installed and signed in, it also checks the GitHub build
 # attestation.
 #
-# Test hooks: -Source <folder> installs from a folder holding VoiceFlow-<version>-Windows-<arch>.exe and
+# Test hooks: -Source <folder> installs from a folder holding Dictora-<version>-Windows-<arch>.exe and
 # SHA256SUMS.txt instead of a GitHub release, and -InstallDir <folder> installs somewhere else.
 #
-# Everything runs inside Invoke-VoiceFlowSetup, called on the last line. PowerShell parses the whole text
+# Everything runs inside Invoke-DictoraSetup, called on the last line. PowerShell parses the whole text
 # before running it, so a download that is cut short fails to parse and runs nothing.
 
 param(
-    [string]$Version = $env:VOICEFLOW_VERSION,
+    [string]$Version = $env:DICTORA_VERSION,
     [string]$Arch = '',
     [string]$Source = '',
     [string]$InstallDir = '',
@@ -32,7 +32,7 @@ param(
     [switch]$Yes
 )
 
-function Invoke-VoiceFlowSetup {
+function Invoke-DictoraSetup {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'An installer talks to the person at the console.')]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Running the installer is the confirmation; -Purge asks again.')]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '', Justification = 'Nested functions read the parameters through PowerShell scoping.')]
@@ -52,21 +52,21 @@ function Invoke-VoiceFlowSetup {
     $ProgressPreference = 'SilentlyContinue'   # Windows PowerShell 5.1 downloads far slower with a progress bar
     Set-StrictMode -Version 2.0
 
-    $Repo = 'saideepreddy7781/voiceflow'
+    $Repo = 'saideepreddy7781/dictora'
     $Publisher = 'Saideep Reddy'
-    $MinVersion = [version]'0.1.0'
-    $UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\VoiceFlow'
+    $MinVersion = [version]'0.4.0'
+    $UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Dictora'
     $RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
     $SelfText = $MyInvocation.MyCommand.ScriptBlock.ToString()
 
     if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT -or [Environment]::OSVersion.Version.Major -lt 10) {
-        throw 'This installer is for Windows 10 and 11. On a Mac, see https://github.com/saideepreddy7781/voiceflow#macos'
+        throw 'This installer is for Windows 10 and 11. On a Mac, see https://github.com/saideepreddy7781/dictora#macos'
     }
 
-    if (-not $InstallDir) { $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\VoiceFlow' }
-    $Exe = Join-Path $InstallDir 'VoiceFlow.exe'
-    $Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'VoiceFlow.lnk'
-    $NoLaunch = $NoLaunch -or ($env:VOICEFLOW_NO_LAUNCH -eq '1')
+    if (-not $InstallDir) { $InstallDir = Join-Path $env:LOCALAPPDATA 'Programs\Dictora' }
+    $Exe = Join-Path $InstallDir 'Dictora.exe'
+    $Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Dictora.lnk'
+    $NoLaunch = $NoLaunch -or ($env:DICTORA_NO_LAUNCH -eq '1')
 
     function Say([string]$Text) { Write-Host $Text }
 
@@ -85,19 +85,19 @@ function Invoke-VoiceFlowSetup {
     function Get-Download([string]$Url, [string]$OutFile) {
         Assert-SecureUrl $Url
         Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing -MaximumRedirection 5 `
-            -Headers @{ 'User-Agent' = 'VoiceFlow-installer' }
+            -Headers @{ 'User-Agent' = 'Dictora-installer' }
     }
 
     function Get-LatestVersion {
         $tag = $null
         try {
             $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -UseBasicParsing `
-                -Headers @{ 'User-Agent' = 'VoiceFlow-installer'; 'Accept' = 'application/vnd.github+json' }
+                -Headers @{ 'User-Agent' = 'Dictora-installer'; 'Accept' = 'application/vnd.github+json' }
             $tag = [string]$release.tag_name
         } catch {
             # The API allows 60 requests an hour without a token. The releases page redirect has no such limit.
             $response = Invoke-WebRequest -Uri "https://github.com/$Repo/releases/latest" -UseBasicParsing `
-                -Headers @{ 'User-Agent' = 'VoiceFlow-installer' }
+                -Headers @{ 'User-Agent' = 'Dictora-installer' }
             $final = $null
             if ($response.BaseResponse.PSObject.Properties['ResponseUri']) { $final = $response.BaseResponse.ResponseUri }
             elseif ($response.BaseResponse.PSObject.Properties['RequestMessage']) { $final = $response.BaseResponse.RequestMessage.RequestUri }
@@ -113,7 +113,7 @@ function Invoke-VoiceFlowSetup {
         switch ($value) {
             'AMD64' { return 'x64' }
             'ARM64' { return 'arm64' }
-            default { throw "VoiceFlow needs 64-bit Windows on an x64 or Arm processor. This PC reports $value." }
+            default { throw "Dictora needs 64-bit Windows on an x64 or Arm processor. This PC reports $value." }
         }
     }
 
@@ -142,32 +142,32 @@ function Invoke-VoiceFlowSetup {
         Say "  Build attestation: verified, built by this repository's release workflow."
     }
 
-    # VoiceFlow copies in this sign-in session, identified by the publisher in the file's version information.
-    function Get-VoiceFlowProcess {
+    # Dictora copies in this sign-in session, identified by the publisher in the file's version information.
+    function Get-DictoraProcess {
         $session = (Get-Process -Id $PID).SessionId
-        foreach ($p in @(Get-Process -Name VoiceFlow -ErrorAction SilentlyContinue)) {
+        foreach ($p in @(Get-Process -Name Dictora -ErrorAction SilentlyContinue)) {
             if ($p.SessionId -ne $session) { continue }
             $path = $null
             try { $path = $p.Path } catch { $path = $null }
-            if (-not $path) { throw 'VoiceFlow is running as administrator, so this installer cannot close it. Quit it from the tray icon, then run the installer again.' }
+            if (-not $path) { throw 'Dictora is running as administrator, so this installer cannot close it. Quit it from the tray icon, then run the installer again.' }
             $info = (Get-Item -LiteralPath $path).VersionInfo
-            if ($info.ProductName -eq 'VoiceFlow' -and $info.CompanyName -eq $Publisher) { $p }
+            if ($info.ProductName -eq 'Dictora' -and $info.CompanyName -eq $Publisher) { $p }
         }
     }
 
-    # VoiceFlow has no quit command yet, so close its window first and end the process if it is still there.
-    function Stop-VoiceFlow {
-        $running = @(Get-VoiceFlowProcess)
+    # Dictora has no quit command yet, so close its window first and end the process if it is still there.
+    function Stop-Dictora {
+        $running = @(Get-DictoraProcess)
         if ($running.Count -eq 0) { return }
         $paths = @($running | ForEach-Object { $_.Path })
         foreach ($p in $running) {
-            Say "  Closing VoiceFlow running from $($p.Path)"
+            Say "  Closing Dictora running from $($p.Path)"
             try { [void]$p.CloseMainWindow() } catch { Write-Verbose 'No window to close.' }
         }
         foreach ($p in $running) {
             if (-not $p.WaitForExit(3000)) {
                 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-                if (-not $p.WaitForExit(10000)) { throw 'VoiceFlow did not close. Quit it from the tray icon, then run the installer again.' }
+                if (-not $p.WaitForExit(10000)) { throw 'Dictora did not close. Quit it from the tray icon, then run the installer again.' }
             }
         }
         foreach ($path in $paths) {
@@ -182,38 +182,38 @@ function Invoke-VoiceFlowSetup {
     }
 
     function Invoke-Uninstall {
-        Stop-VoiceFlow
+        Stop-Dictora
         Remove-Shortcut
         if (Test-Path -LiteralPath $UninstallKey) { Remove-Item -LiteralPath $UninstallKey -Recurse -Force }
         # "Start with Windows" points at the exe; drop it only when it points at this copy.
-        $run = (Get-ItemProperty -LiteralPath $RunKey -Name VoiceFlow -ErrorAction SilentlyContinue)
-        if ($run -and ([string]$run.VoiceFlow).IndexOf($Exe, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
-            Remove-ItemProperty -LiteralPath $RunKey -Name VoiceFlow -Force
+        $run = (Get-ItemProperty -LiteralPath $RunKey -Name Dictora -ErrorAction SilentlyContinue)
+        if ($run -and ([string]$run.Dictora).IndexOf($Exe, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            Remove-ItemProperty -LiteralPath $RunKey -Name Dictora -Force
         }
         if (Test-Path -LiteralPath $InstallDir) { Remove-Item -LiteralPath $InstallDir -Recurse -Force }
         # The single-file exe unpacks its native libraries here on first launch.
-        $cache = Join-Path $env:TEMP '.net\VoiceFlow'
+        $cache = Join-Path $env:TEMP '.net\Dictora'
         if (Test-Path -LiteralPath $cache) { Remove-Item -LiteralPath $cache -Recurse -Force -ErrorAction SilentlyContinue }
-        Say "Removed VoiceFlow from $InstallDir."
+        Say "Removed Dictora from $InstallDir."
 
-        $data = Join-Path $env:APPDATA 'VoiceFlow'
-        $logs = Join-Path $env:LOCALAPPDATA 'VoiceFlow'
+        $data = Join-Path $env:APPDATA 'Dictora'
+        $logs = Join-Path $env:LOCALAPPDATA 'Dictora'
         if (-not $Purge) {
             if (Test-Path -LiteralPath $data) { Say "Your settings and history are still in $data. Run with -Uninstall -Purge to delete them." }
             return
         }
         if (-not $Yes) {
-            $answer = Read-Host 'Delete VoiceFlow settings, history, dictionary, snippets, meetings, logs and the saved Groq key? [y/N]'
+            $answer = Read-Host 'Delete Dictora settings, history, dictionary, snippets, meetings, logs and the saved Groq key? [y/N]'
             if ($answer -notmatch '^(y|yes)$') { Say 'Kept your data.'; return }
         }
         foreach ($folder in @($data, $logs)) {
             if (Test-Path -LiteralPath $folder) { Remove-Item -LiteralPath $folder -Recurse -Force }
         }
-        foreach ($target in @('VoiceFlow/groq', 'VoiceFlow/gemini')) { [void](Invoke-Quiet 'cmdkey.exe' @("/delete:$target")) }
-        Say 'Deleted VoiceFlow data. Meeting notes you saved to a folder of your own are kept.'
+        foreach ($target in @('Dictora/groq', 'Dictora/gemini')) { [void](Invoke-Quiet 'cmdkey.exe' @("/delete:$target")) }
+        Say 'Deleted Dictora data. Meeting notes you saved to a folder of your own are kept.'
     }
 
-    function Install-VoiceFlowExe([string]$Downloaded, [string]$Expected, [string]$InstalledVersion) {
+    function Install-DictoraExe([string]$Downloaded, [string]$Expected, [string]$InstalledVersion) {
         New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
         $staged = "$Exe.new"
         $backup = "$Exe.old"
@@ -229,7 +229,7 @@ function Invoke-VoiceFlowSetup {
 
         $previous = $null
         if (Test-Path -LiteralPath $Exe) { $previous = (Get-Item -LiteralPath $Exe).VersionInfo.ProductVersion }
-        Stop-VoiceFlow
+        Stop-Dictora
         if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue }
         if (Test-Path -LiteralPath $Exe) { Move-Item -LiteralPath $Exe -Destination $backup -Force }
         try {
@@ -240,10 +240,10 @@ function Invoke-VoiceFlowSetup {
         }
         Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
 
-        # The uninstaller is this same script, so Settings > Apps can remove VoiceFlow without a download.
+        # The uninstaller is this same script, so Settings > Apps can remove Dictora without a download.
         $uninstaller = Join-Path $InstallDir 'uninstall.ps1'
         $quotedDir = $InstallDir.Replace("'", "''")
-        $body = "# Removes VoiceFlow. Written by the VoiceFlow installer.`r`nfunction Invoke-VoiceFlowSetup {$SelfText}`r`nInvoke-VoiceFlowSetup -Uninstall -InstallDir '$quotedDir'`r`n"
+        $body = "# Removes Dictora. Written by the Dictora installer.`r`nfunction Invoke-DictoraSetup {$SelfText}`r`nInvoke-DictoraSetup -Uninstall -InstallDir '$quotedDir'`r`n"
         [IO.File]::WriteAllText($uninstaller, $body, (New-Object Text.UTF8Encoding($true)))
 
         $shell = New-Object -ComObject WScript.Shell
@@ -260,7 +260,7 @@ function Invoke-VoiceFlowSetup {
         New-Item -Path $UninstallKey -Force | Out-Null
         $sizeKb = [int][Math]::Ceiling((Get-Item -LiteralPath $Exe).Length / 1KB)
         $values = [ordered]@{
-            DisplayName          = 'VoiceFlow'
+            DisplayName          = 'Dictora'
             DisplayVersion       = $InstalledVersion
             Publisher            = $Publisher
             DisplayIcon          = "$Exe,0"
@@ -276,8 +276,8 @@ function Invoke-VoiceFlowSetup {
         New-ItemProperty -Path $UninstallKey -Name EstimatedSize -Value $sizeKb -PropertyType DWord -Force | Out-Null
 
         # Keep "Start with Windows" working when it pointed at an older copy somewhere else.
-        $run = (Get-ItemProperty -LiteralPath $RunKey -Name VoiceFlow -ErrorAction SilentlyContinue)
-        if ($run) { Set-ItemProperty -LiteralPath $RunKey -Name VoiceFlow -Value "`"$Exe`" --background" }
+        $run = (Get-ItemProperty -LiteralPath $RunKey -Name Dictora -ErrorAction SilentlyContinue)
+        if ($run) { Set-ItemProperty -LiteralPath $RunKey -Name Dictora -Value "`"$Exe`" --background" }
 
         return $previous
     }
@@ -287,7 +287,7 @@ function Invoke-VoiceFlowSetup {
     if ($Uninstall) { Invoke-Uninstall; return }
 
     $oldProtocols = [Net.ServicePointManager]::SecurityProtocol
-    $work = Join-Path ([IO.Path]::GetTempPath()) ('voiceflow-install-' + [Guid]::NewGuid().ToString('N'))
+    $work = Join-Path ([IO.Path]::GetTempPath()) ('dictora-install-' + [Guid]::NewGuid().ToString('N'))
     try {
         # Windows PowerShell 5.1 on older Windows 10 may not offer TLS 1.2 by default. GitHub requires it.
         [Net.ServicePointManager]::SecurityProtocol = $oldProtocols -bor [Net.SecurityProtocolType]::Tls12
@@ -299,21 +299,21 @@ function Invoke-VoiceFlowSetup {
         if ($Source) {
             $Source = (Resolve-Path -LiteralPath $Source).Path
             if (-not $Version) {
-                $names = @(Get-ChildItem -LiteralPath $Source -Filter "VoiceFlow-*-Windows-$Arch.exe" | ForEach-Object Name)
-                if ($names.Count -ne 1) { throw "Expected one VoiceFlow-<version>-Windows-$Arch.exe in $Source." }
-                $Version = $names[0] -replace '^VoiceFlow-(.+)-Windows-.+\.exe$', '$1'
+                $names = @(Get-ChildItem -LiteralPath $Source -Filter "Dictora-*-Windows-$Arch.exe" | ForEach-Object Name)
+                if ($names.Count -ne 1) { throw "Expected one Dictora-<version>-Windows-$Arch.exe in $Source." }
+                $Version = $names[0] -replace '^Dictora-(.+)-Windows-.+\.exe$', '$1'
             }
         } elseif (-not $Version) {
             $Version = Get-LatestVersion
         }
         $Version = $Version.TrimStart('v')
         if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "`"$Version`" is not a version number like 0.2.0." }
-        if ([version]($Version -replace '-.*$', '') -lt $MinVersion) { throw "VoiceFlow $Version is older than this installer supports ($MinVersion)." }
+        if ([version]($Version -replace '-.*$', '') -lt $MinVersion) { throw "Dictora $Version is older than this installer supports ($MinVersion)." }
 
-        $fileName = "VoiceFlow-$Version-Windows-$Arch.exe"
+        $fileName = "Dictora-$Version-Windows-$Arch.exe"
         $sums = Join-Path $work 'SHA256SUMS.txt'
         $download = Join-Path $work $fileName
-        Say "Installing VoiceFlow $Version ($Arch)"
+        Say "Installing Dictora $Version ($Arch)"
         if ($Source) {
             Copy-Item -LiteralPath (Join-Path $Source 'SHA256SUMS.txt') -Destination $sums
             Copy-Item -LiteralPath (Join-Path $Source $fileName) -Destination $download
@@ -331,15 +331,15 @@ function Invoke-VoiceFlowSetup {
         Say '  SHA-256: matches SHA256SUMS.txt.'
         if (-not $Source) { Test-Attestation $download }
 
-        $previous = Install-VoiceFlowExe -Downloaded $download -Expected $expected -InstalledVersion $Version
-        if (-not $previous) { Say "Installed VoiceFlow $Version in $InstallDir." }
-        elseif ($previous -like "$Version*") { Say "Reinstalled VoiceFlow $Version in $InstallDir." }
-        else { Say "Updated VoiceFlow from $($previous -replace '\+.*$', '') to $Version in $InstallDir." }
-        Say 'Find it in the Start menu as VoiceFlow. Remove it in Settings > Apps > Installed apps.'
+        $previous = Install-DictoraExe -Downloaded $download -Expected $expected -InstalledVersion $Version
+        if (-not $previous) { Say "Installed Dictora $Version in $InstallDir." }
+        elseif ($previous -like "$Version*") { Say "Reinstalled Dictora $Version in $InstallDir." }
+        else { Say "Updated Dictora from $($previous -replace '\+.*$', '') to $Version in $InstallDir." }
+        Say 'Find it in the Start menu as Dictora. Remove it in Settings > Apps > Installed apps.'
 
         if (-not $NoLaunch) {
             Start-Process -FilePath $Exe -WorkingDirectory $InstallDir
-            Say 'VoiceFlow is starting. Look for its icon next to the clock, and paste your Groq key in the welcome window.'
+            Say 'Dictora is starting. Look for its icon next to the clock, and paste your Groq key in the welcome window.'
         }
     } finally {
         [Net.ServicePointManager]::SecurityProtocol = $oldProtocols
@@ -347,5 +347,5 @@ function Invoke-VoiceFlowSetup {
     }
 }
 
-Invoke-VoiceFlowSetup -Version $Version -Arch $Arch -Source $Source -InstallDir $InstallDir `
+Invoke-DictoraSetup -Version $Version -Arch $Arch -Source $Source -InstallDir $InstallDir `
     -NoLaunch:$NoLaunch -Uninstall:$Uninstall -Purge:$Purge -Yes:$Yes

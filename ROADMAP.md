@@ -1,6 +1,6 @@
 # Roadmap
 
-This is the direction of the project, with no dates attached. VoiceFlow is free and maintained in spare
+This is the direction of the project, with no dates attached. Dictora is free and maintained in spare
 time, so things land when they are ready. If something here matters to you, say so on an issue or send a
 pull request.
 
@@ -27,12 +27,14 @@ pull request.
 ## Later
 
 - Moving the prompts into shared files that both apps embed, in place of the parity check.
-- Linux, which is not started. The design notes are in [docs/CROSS-PLATFORM.md](docs/CROSS-PLATFORM.md).
+- Linux, part two. 0.4.0 ships a background service and a `dictora` command for Ubuntu 24.04 and later
+  ([docs/LINUX.md](docs/LINUX.md)). Still to come: a settings window and tray icon, hold-to-talk, meeting
+  notes, and a signed apt repository so updates arrive through `apt upgrade`.
 - Windows code signing through a free program for open-source projects, so SmartScreen warns less often.
 
 ## Decisions that are settled
 
-- VoiceFlow stays free and open source under the MIT license.
+- Dictora stays free and open source under the MIT license.
 - You bring your own Groq key. There are no accounts, servers or analytics.
 - Distribution is through GitHub. The project has no Apple Developer account and is not on the App Store, so
   macOS builds are not notarized. [docs/RELEASING.md](docs/RELEASING.md) has the reasoning.

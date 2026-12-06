@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dictora.Desktop.ViewModels"
+             xmlns:v="using:Dictora.Desktop.Views"
+             x:Class="Dictora.Desktop.Views.Settings.KeysSection"
+             x:DataType="vm:KeysSettings">
+  <StackPanel Spacing="16">
+    <TextBlock Classes="body muted wrap" Text="Dictora uses Groq for speech recognition and cleanup with your own free key. Your key stays in Windows Credential Manager and goes only to Groq."/>
+    <Border Classes="card" Padding="20">
+      <v:KeyFieldView DataContext="{Binding Groq}"/>
+    </Border>
+  </StackPanel>
+</UserControl>

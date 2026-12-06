@@ -5,13 +5,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
-    <Version>0.3.0</Version>
-    <Product>VoiceFlow</Product>
+    <Version>0.4.0</Version>
+    <Product>Dictora</Product>
     <Company>Saideep Reddy</Company>
     <Authors>Saideep Reddy</Authors>
     <Copyright>Copyright (c) 2026 Saideep Reddy</Copyright>
     <Deterministic>true</Deterministic>
-    <!-- Symbols inside the assemblies, so a single-file publish is one VoiceFlow.exe. -->
+    <!-- Symbols inside the assemblies, so a single-file publish is one Dictora.exe. -->
     <DebugType>embedded</DebugType>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>

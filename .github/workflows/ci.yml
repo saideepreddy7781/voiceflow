@@ -28,19 +28,19 @@ jobs:
           swift --version
 
       - name: Unit tests (offline; live Groq tests are skipped without a key)
-        run: swift test --package-path VoiceFlow
+        run: swift test --package-path Dictora
 
       - name: Build the app bundle (universal, ad hoc signed)
         run: UNIVERSAL=1 scripts/build-app.sh release
 
       - name: Check the bundle
         run: |
-          plutil -lint VoiceFlow/Support/Info.plist
-          codesign -d --entitlements - build/VoiceFlow.app 2>/dev/null | grep -q audio-input
-          lipo -archs build/VoiceFlow.app/Contents/MacOS/VoiceFlow
+          plutil -lint Dictora/Support/Info.plist
+          codesign -d --entitlements - build/Dictora.app 2>/dev/null | grep -q audio-input
+          lipo -archs build/Dictora.app/Contents/MacOS/Dictora
 
   macos-installer:
-    # scripts/install.sh against the published 0.2.0 release, the way a user runs it.
+    # scripts/install.sh against the first Dictora release (0.4.0), the way a user runs it. Skipped until it exists.
     runs-on: macos-latest
     timeout-minutes: 15
     permissions:
@@ -55,22 +55,51 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if ! gh release view v0.4.0 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::v0.4.0 is not published yet, so the installer check is skipped."
+            exit 0
+          fi
           dir="$RUNNER_TEMP/Applications"
-          app="$dir/VoiceFlow.app"
-          bash -s -- --version 0.2.0 --dir "$dir" --no-launch < scripts/install.sh
+          app="$dir/Dictora.app"
+          bash -s -- --version 0.4.0 --dir "$dir" --no-launch < scripts/install.sh
           if xattr -p com.apple.quarantine "$app" >/dev/null 2>&1; then echo "::error::quarantine flag present"; exit 1; fi
           xattr -l "$app"
           codesign -d -r- "$app"
           spctl -a -vv "$app" || echo "spctl rejects it, as expected for a build that isn't notarized"
-          again="$(bash scripts/install.sh --version 0.2.0 --dir "$dir" --no-launch)"
+          again="$(bash scripts/install.sh --version 0.4.0 --dir "$dir" --no-launch)"
           echo "$again"
-          case "$again" in *"Reinstalled VoiceFlow 0.2.0"*) ;; *) echo "::error::reinstall not reported"; exit 1 ;; esac
-          if bash scripts/install.sh --version 0.1.0 --dir "$dir" --no-launch; then echo "::error::0.1.0 was not refused"; exit 1; fi
+          case "$again" in *"Reinstalled Dictora 0.4.0"*) ;; *) echo "::error::reinstall not reported"; exit 1 ;; esac
+          if bash scripts/install.sh --version 0.3.0 --dir "$dir" --no-launch; then echo "::error::0.3.0 was not refused"; exit 1; fi
           bash scripts/install.sh --uninstall --dir "$dir"
           test ! -e "$app"
-          for left in "${TMPDIR:-/tmp}"/voiceflow-install.*; do
+          for left in "${TMPDIR:-/tmp}"/dictora-install.*; do
             if [ -e "$left" ]; then echo "::error::temporary folder left behind: $left"; exit 1; fi
           done
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 8.0.x
+      - name: Unit tests
+        run: dotnet test linux/Dictora.Linux.Tests -c Release
+      - name: Build the package and install it the way a user would
+        run: |
+          v="$(grep -oPm1 '(?<=<Version>)[^<]+' linux/Directory.Build.props)"
+          dotnet publish linux/Dictora.Linux -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o out/linux-x64
+          mkdir -p dist
+          linux/packaging/build-deb.sh "$v" amd64 out/linux-x64/dictora dist
+          sudo apt-get update
+          sudo apt-get install -y "./dist/Dictora-$v-Linux-amd64.deb"
+          linux/packaging/smoke-test.sh /usr/bin/dictora
+          dpkg --verify dictora
+      - name: The systemd unit is valid
+        run: systemd-analyze verify /usr/lib/systemd/user/dictora.service
 
   windows:
     runs-on: windows-latest
@@ -86,23 +115,23 @@ jobs:
 
       - name: Unit tests
         run: |
-          dotnet test windows/VoiceFlow.Core.Tests -c Release
-          dotnet test windows/VoiceFlow.Desktop.Tests -c Release
+          dotnet test windows/Dictora.Core.Tests -c Release
+          dotnet test windows/Dictora.Desktop.Tests -c Release
 
-      # Single file, uncompressed. The settings are in VoiceFlow.Windows.csproj.
+      # Single file, uncompressed. The settings are in Dictora.Windows.csproj.
       - name: Publish x64 and arm64
         shell: pwsh
         run: |
           foreach ($arch in 'x64', 'arm64') {
-            dotnet publish windows/VoiceFlow.Windows -c Release -r "win-$arch" --self-contained true -p:PublishSingleFile=true -o "out/win-$arch"
+            dotnet publish windows/Dictora.Windows -c Release -r "win-$arch" --self-contained true -p:PublishSingleFile=true -o "out/win-$arch"
             if ($LASTEXITCODE -ne 0) { throw "publish failed for $arch" }
-            '{0}: {1:N1} MB' -f $arch, ((Get-Item "out/win-$arch/VoiceFlow.exe").Length / 1MB)
+            '{0}: {1:N1} MB' -f $arch, ((Get-Item "out/win-$arch/Dictora.exe").Length / 1MB)
           }
 
       - name: Self-test on Windows
         shell: pwsh
         run: |
-          $p = Start-Process out/win-x64/VoiceFlow.exe -ArgumentList '--self-test','--self-test-out','selftest.txt' -Wait -PassThru
+          $p = Start-Process out/win-x64/Dictora.exe -ArgumentList '--self-test','--self-test-out','selftest.txt' -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Self-test failed with exit code $($p.ExitCode)" }
 
@@ -113,7 +142,7 @@ jobs:
           $mp = Join-Path $env:ProgramFiles 'Windows Defender\MpCmdRun.exe'
           if (-not (Test-Path $mp)) { 'Microsoft Defender is not available on this runner.'; exit 0 }
           foreach ($arch in 'x64', 'arm64') {
-            & $mp -Scan -ScanType 3 -File (Resolve-Path "out/win-$arch/VoiceFlow.exe").Path -DisableRemediation
+            & $mp -Scan -ScanType 3 -File (Resolve-Path "out/win-$arch/Dictora.exe").Path -DisableRemediation
             "win-${arch}: MpCmdRun exit code $LASTEXITCODE (0 means no threat found, 2 means a threat was found)"
           }
           exit 0
@@ -121,7 +150,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-ci
-          path: out/win-*/VoiceFlow.exe
+          path: out/win-*/Dictora.exe
           if-no-files-found: error
           retention-days: 3
 
@@ -154,7 +183,7 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           $v = (Select-Xml -Path windows/Directory.Build.props -XPath '//Version').Node.InnerText
-          ./scripts/test-install-windows.ps1 -Exe "out/win-$env:ARCH/VoiceFlow.exe" -Version $v -Arch $env:ARCH
+          ./scripts/test-install-windows.ps1 -Exe "out/win-$env:ARCH/Dictora.exe" -Version $v -Arch $env:ARCH
 
   checks:
     runs-on: ubuntu-latest
@@ -177,7 +206,7 @@ jobs:
         run: python3 scripts/check_prompt_parity.py
 
       - name: Homebrew cask is valid Ruby
-        run: ruby -c Casks/voiceflow.rb
+        run: ruby -c Casks/dictora.rb
 
       - name: Shell scripts pass shellcheck
         run: shellcheck scripts/install.sh scripts/release-notes.sh scripts/update-cask.sh

@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Version>0.4.0</Version>
+    <Product>Dictora</Product>
+    <Company>Saideep Reddy</Company>
+    <Authors>Saideep Reddy</Authors>
+    <Copyright>Copyright (c) 2026 Saideep Reddy</Copyright>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+</Project>

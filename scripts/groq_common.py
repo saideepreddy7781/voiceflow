@@ -60,7 +60,7 @@ def transcribe_verbose(wav_path: str, language: str | None = None, prompt: str |
     req = urllib.request.Request(f"{BASE}/audio/transcriptions", body, {
         "Authorization": f"Bearer {api_key()}",
         "Content-Type": f"multipart/form-data; boundary={boundary}",
-        "User-Agent": "voiceflow-eval",
+        "User-Agent": "dictora-eval",
     })
     data, _ = _send(req)
     return data
@@ -84,7 +84,7 @@ def transcribe(wav_path: str, model: str = "whisper-large-v3-turbo", language: s
     req = urllib.request.Request(f"{BASE}/audio/transcriptions", body, {
         "Authorization": f"Bearer {api_key()}",
         "Content-Type": f"multipart/form-data; boundary={boundary}",
-        "User-Agent": "voiceflow-eval",
+        "User-Agent": "dictora-eval",
     })
     data, secs = _send(req)
     return data.get("text", "").strip(), secs
@@ -97,7 +97,7 @@ def chat(model: str, system: str, user: str, max_tokens: int = 600, json_mode: b
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     req = urllib.request.Request(f"{BASE}/chat/completions", json.dumps(body).encode(), {
-        "Authorization": f"Bearer {api_key()}", "Content-Type": "application/json", "User-Agent": "voiceflow-eval",
+        "Authorization": f"Bearer {api_key()}", "Content-Type": "application/json", "User-Agent": "dictora-eval",
     })
     data, secs = _send(req)
     return (data["choices"][0]["message"].get("content") or "").strip(), secs

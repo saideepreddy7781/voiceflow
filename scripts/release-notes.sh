@@ -6,7 +6,7 @@ set -euo pipefail
 TAG="${1:?usage: release-notes.sh <tag>}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="${TAG#v}"
-REPO="saideepreddy7781/voiceflow"
+REPO="saideepreddy7781/dictora"
 REQUIREMENT="${SIGNING_REQUIREMENT:-}"
 
 cat "$ROOT/docs/releases/$TAG.md"
@@ -36,10 +36,10 @@ Every file below has a SHA-256 in \`SHA256SUMS.txt\` and a build attestation fro
 
 \`\`\`bash
 shasum -a 256 -c SHA256SUMS.txt --ignore-missing
-gh attestation verify VoiceFlow-$VERSION-macOS.dmg -R $REPO
+gh attestation verify Dictora-$VERSION-macOS.dmg -R $REPO
 \`\`\`
 
-On Windows, compare \`Get-FileHash VoiceFlow-$VERSION-Windows-x64.exe -Algorithm SHA256\` with \`SHA256SUMS.txt\`.
+On Windows, compare \`Get-FileHash Dictora-$VERSION-Windows-x64.exe -Algorithm SHA256\` with \`SHA256SUMS.txt\`.
 
 EOF
 
@@ -49,7 +49,7 @@ case "$REQUIREMENT" in
 This macOS build is signed with the project's self-signed certificate, so it has the same identity as
 other self-signed releases and keeps Microphone and Accessibility permission when you update. It is not
 notarized, so macOS still asks you to approve it with System Settings > Privacy & Security > Open Anyway.
-Check the signature with \`codesign -d -r- /Applications/VoiceFlow.app\`. It should print:
+Check the signature with \`codesign -d -r- /Applications/Dictora.app\`. It should print:
 
 \`\`\`
 $REQUIREMENT

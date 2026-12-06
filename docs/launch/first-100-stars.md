@@ -1,6 +1,6 @@
 # First 100 stars
 
-The aim is for people who need this to find it, try it, and have it work. Do things in this order. VoiceFlow
+The aim is for people who need this to find it, try it, and have it work. Do things in this order. Dictora
 had 4 stars on 2026-11-10.
 
 ## Before telling anyone
@@ -20,7 +20,7 @@ had 4 stars on 2026-11-10.
 - [ ] Show HN on a weekday morning US time. Answer every question for the first few hours.
 - [ ] One subreddit a day from `reddit.md`, each following its own rules.
 - [ ] Product Hunt when screenshots are ready.
-- [ ] Tell Telugu-speaking communities, because that is where VoiceFlow is unusual. Post in the language people there use.
+- [ ] Tell Telugu-speaking communities, because that is where Dictora is unusual. Post in the language people there use.
 - [ ] Write a short technical post about something you learned, such as Telugu language detection or keeping macOS permissions without a paid certificate.
 
 ## After

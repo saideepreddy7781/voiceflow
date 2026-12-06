@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Generates the self-signed code-signing identity for VoiceFlow's macOS releases.
+# Generates the self-signed code-signing identity for Dictora's macOS releases.
 #
 #   scripts/make-signing-cert.sh ~/voiceflow-signing
 #
@@ -16,7 +16,7 @@ set -euo pipefail
 umask 077
 
 ROOT="${0:A:h:h}"
-NAME="VoiceFlow Self-Signed"
+NAME="Dictora Self-Signed"
 DAYS=7300   # 20 years: renewing the certificate changes the identity
 
 if [[ $# -ne 1 || -z "$1" ]]; then
@@ -87,8 +87,8 @@ Store these as GitHub repository secrets (Settings > Secrets and variables > Act
   MACOS_SIGN_P12_PASSWORD  contents of voiceflow-signing.p12.password
 
 With the GitHub CLI, signed in as an account that can administer the repository:
-  gh secret set MACOS_SIGN_P12 -R saideepreddy7781/voiceflow < "$P12.base64"
-  gh secret set MACOS_SIGN_P12_PASSWORD -R saideepreddy7781/voiceflow < "$P12.password"
+  gh secret set MACOS_SIGN_P12 -R saideepreddy7781/dictora < "$P12.base64"
+  gh secret set MACOS_SIGN_P12_PASSWORD -R saideepreddy7781/dictora < "$P12.password"
 
 Back up voiceflow-signing.p12 and its password somewhere private, such as a password manager. If this
 identity is lost, the next release has a new designated requirement and every user has to grant

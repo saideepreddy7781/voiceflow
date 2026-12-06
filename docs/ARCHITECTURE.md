@@ -1,14 +1,14 @@
 # Architecture
 
-VoiceFlow is two native apps that behave the same way. Each one has a shared-logic library with unit tests
+Dictora is two native apps that behave the same way. Each one has a shared-logic library with unit tests
 and a thin app layer that talks to the operating system.
 
 | | macOS | Windows |
 |---|---|---|
 | Language | Swift 6.2 | C# on .NET 8 |
-| Logic library (no OS UI) | `VoiceFlow/Sources/VoiceFlowCore` | `windows/VoiceFlow.Core` (`net8.0`, runs on any OS) |
-| App layer | `VoiceFlow/Sources/VoiceFlow` | `windows/VoiceFlow.Windows` |
-| Tests | `VoiceFlow/Tests` | `windows/VoiceFlow.Core.Tests` |
+| Logic library (no OS UI) | `Dictora/Sources/DictoraCore` | `windows/Dictora.Core` (`net8.0`, runs on any OS) |
+| App layer | `Dictora/Sources/Dictora` | `windows/Dictora.Windows` |
+| Tests | `Dictora/Tests` | `windows/Dictora.Core.Tests` |
 
 ## The dictation pipeline
 
@@ -62,27 +62,27 @@ the start is reported after 20 seconds, or at once when macOS says the System Au
 Notetaker stops by itself a minute after the call app lets go of the microphone and the call audio goes silent,
 after a 15-second notice with Keep recording (`CallEndDetector`).
 
-`VoiceFlow --audio-selftest <out.json>` runs these paths on the Mac's real microphone and speakers and writes the
+`Dictora --audio-selftest <out.json>` runs these paths on the Mac's real microphone and speakers and writes the
 numbers. It plays speech with `say`, uses a local stand-in for transcription, and never touches user data or the
-Keychain. Launch it with `open -n VoiceFlow.app --args --audio-selftest <path>` so macOS applies the app's own
+Keychain. Launch it with `open -n Dictora.app --args --audio-selftest <path>` so macOS applies the app's own
 microphone permission.
 
 ## Where things live
 
 | Part | macOS | Windows |
 |---|---|---|
-| Gestures | `VoiceFlowCore/Input/GestureRecognizer.swift` | `VoiceFlow.Core/Input/GestureRecognizer.cs` |
-| Hotkey hook | `VoiceFlowCore/Input/HotkeyMonitor.swift` | `VoiceFlow.Windows/Input/HotkeyMonitor.cs` |
-| Audio capture | `VoiceFlowCore/Audio/SharedMicrophone.swift`, `LiveMicrophoneEngine.swift` | `VoiceFlow.Windows/Audio/AudioCapture.cs` |
-| Segmenting | `VoiceFlowCore/Speech/SegmentCutter.swift` | `VoiceFlow.Core/Speech/SegmentCutter.cs` |
-| Speech engine | `VoiceFlowCore/Speech/GroqTranscriber.swift` (`Transcriber`) | `VoiceFlow.Core/Speech/GroqTranscriber.cs` (`ITranscriber`) |
-| Language handling | `VoiceFlowCore/Speech/LanguageResolver.swift` | `VoiceFlow.Core/Speech/LanguageResolver.cs` |
-| Cleanup and prompts | `VoiceFlowCore/AI/` | `VoiceFlow.Core/AI/` |
-| Context | `VoiceFlowCore/Context/ContextReader.swift` | `VoiceFlow.Windows/Native/FocusInfo.cs` |
-| Output safety | `VoiceFlowCore/Output/OutputSafety.swift` | `VoiceFlow.Core/Output/OutputSafety.cs` |
-| Inserting text | `VoiceFlowCore/Output/TextInserter.swift` | `VoiceFlow.Windows/Dictation/TextInserter.cs` |
-| Secrets | `VoiceFlowCore/SecretStore.swift` (Keychain) | Windows Credential Manager, in `VoiceFlow.Windows/Native` |
-| Controller | `VoiceFlow/DictationController.swift` | `VoiceFlow.Windows/Dictation/DictationController.cs` |
+| Gestures | `DictoraCore/Input/GestureRecognizer.swift` | `Dictora.Core/Input/GestureRecognizer.cs` |
+| Hotkey hook | `DictoraCore/Input/HotkeyMonitor.swift` | `Dictora.Windows/Input/HotkeyMonitor.cs` |
+| Audio capture | `DictoraCore/Audio/SharedMicrophone.swift`, `LiveMicrophoneEngine.swift` | `Dictora.Windows/Audio/AudioCapture.cs` |
+| Segmenting | `DictoraCore/Speech/SegmentCutter.swift` | `Dictora.Core/Speech/SegmentCutter.cs` |
+| Speech engine | `DictoraCore/Speech/GroqTranscriber.swift` (`Transcriber`) | `Dictora.Core/Speech/GroqTranscriber.cs` (`ITranscriber`) |
+| Language handling | `DictoraCore/Speech/LanguageResolver.swift` | `Dictora.Core/Speech/LanguageResolver.cs` |
+| Cleanup and prompts | `DictoraCore/AI/` | `Dictora.Core/AI/` |
+| Context | `DictoraCore/Context/ContextReader.swift` | `Dictora.Windows/Native/FocusInfo.cs` |
+| Output safety | `DictoraCore/Output/OutputSafety.swift` | `Dictora.Core/Output/OutputSafety.cs` |
+| Inserting text | `DictoraCore/Output/TextInserter.swift` | `Dictora.Windows/Dictation/TextInserter.cs` |
+| Secrets | `DictoraCore/SecretStore.swift` (Keychain) | Windows Credential Manager, in `Dictora.Windows/Native` |
+| Controller | `Dictora/DictationController.swift` | `Dictora.Windows/Dictation/DictationController.cs` |
 
 ## Rules that hold on both platforms
 

@@ -1,0 +1,29 @@
+Dictora for Linux: first-time setup
+===================================
+
+1. Save your Groq key (free at https://console.groq.com/keys). It goes into your desktop keyring:
+
+       dictora set-key
+
+2. Start the background service, and have it start with your desktop:
+
+       systemctl --user enable --now dictora
+
+3. Bind a keyboard shortcut to the command "dictora toggle":
+
+   GNOME / Ubuntu:  Settings > Keyboard > View and Customize Shortcuts > Custom Shortcuts > +
+   KDE Plasma:      System Settings > Shortcuts > Add Command
+   Name: Dictora    Command: dictora toggle    Shortcut: for example Ctrl+Alt+D
+
+   Press it once to start listening and again to type what you said.
+
+4. Check everything is in place:
+
+       dictora doctor
+
+Typing into other windows:
+  X11:      works through xdotool.
+  Wayland:  KDE, Sway and Hyprland work through wtype. GNOME does not allow it, so Dictora puts the text on the
+            clipboard and tells you to press Ctrl+V (or pastes for you if ydotool is set up).
+
+Your key is stored in the keyring and is never written to a file or shown in a process list.
